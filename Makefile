@@ -181,6 +181,20 @@ upgit:
 sync-template:
 	echo "🔄 Sincronizando arquétipo Template em todos os repositórios Git..."
 	_workspace_root="$${WORKSPACE_ROOT:-$$(cd .. && pwd)}"; \
+	_sync_file() { \
+		_src="$$1"; _dst="$$2"; _boot="$${BOOTSTRAP_SYNC:-0}"; \
+		[ -f "$${_src}" ] || return 0; \
+		if [ ! -f "$${_dst}" ] || head -n 5 "$${_dst}" 2> "/dev/null" | grep -Fq "template:sync"; then \
+			cp "$${_src}" "$${_dst}"; \
+		elif [ "$${_boot}" = "1" ]; then \
+			case "$${_dst##*/}" in \
+				AGENTS.md) return 0 ;; \
+				.gitattributes) grep -E -q "(git-crypt|dataset|emacs-client)" "$${_dst}" 2> "/dev/null" && return 0 ;; \
+				CONTRIBUTING.md) [ "$$(basename "$$(dirname "$${_dst}")")" = "Environment" ] && return 0 ;; \
+			esac; \
+			cp "$${_src}" "$${_dst}"; \
+		fi; \
+	}; \
 	find "$${_workspace_root}" \
 		\( -name "OSS" -o -name "Open Source" -o -name "usr" -o -name "elpaca" -o -name "node_modules" -o -name ".venv" -o -name "var" -o -name "tmp" \) -prune \
 		-o \( -name ".git" \) -print | while read -r git_entry; do \
@@ -188,16 +202,17 @@ sync-template:
 		repo_name="$$(basename "$$repo_dir")"; \
 		echo "  📦 Sincronizando: $$repo_name ($$repo_dir)"; \
 		mkdir -p "$$repo_dir/.githooks" "$$repo_dir/.github/workflows"; \
-		cp Template/.githooks/pre-commit "$$repo_dir/.githooks/pre-commit"; \
-		cp Template/.githooks/commit-msg "$$repo_dir/.githooks/commit-msg"; \
-		cp Template/.github/workflows/ci.yml "$$repo_dir/.github/workflows/ci.yml"; \
-		cp Template/.editorconfig "$$repo_dir/.editorconfig"; \
+		_sync_file Template/.githooks/pre-commit "$$repo_dir/.githooks/pre-commit"; \
+		_sync_file Template/.githooks/commit-msg "$$repo_dir/.githooks/commit-msg"; \
+		_sync_file Template/.github/workflows/ci.yml "$$repo_dir/.github/workflows/ci.yml"; \
+		_sync_file Template/.editorconfig "$$repo_dir/.editorconfig"; \
+		_sync_file Template/.gitattributes "$$repo_dir/.gitattributes"; \
 		if [ "$$repo_name" != "Environment" ]; then \
-			cp Template/PRINCIPLES.md "$$repo_dir/PRINCIPLES.md"; \
-			cp Template/CONTRIBUTING.md "$$repo_dir/CONTRIBUTING.md"; \
-			cp Template/LICENSE "$$repo_dir/LICENSE"; \
-			if [ ! -f "$$repo_dir/AGENTS.md" ] || grep -Fq "<!-- template:sync -->" "$$repo_dir/AGENTS.md" 2> "/dev/null"; then \
-				cp Template/AGENTS.md "$$repo_dir/AGENTS.md"; \
+			_sync_file Template/PRINCIPLES.md "$$repo_dir/PRINCIPLES.md"; \
+			_sync_file Template/CONTRIBUTING.md "$$repo_dir/CONTRIBUTING.md"; \
+			_sync_file Template/AGENTS.md "$$repo_dir/AGENTS.md"; \
+			if [ ! -f "$$repo_dir/LICENSE" ] || grep -Fq "Gabriel Frigo" "$$repo_dir/LICENSE" 2> "/dev/null"; then \
+				cp Template/LICENSE "$$repo_dir/LICENSE"; \
 			fi; \
 		fi; \
 		if [ -f "$$repo_dir/.prettierrc" ] && grep -q "svelte" "$$repo_dir/.prettierrc" 2> "/dev/null"; then \
@@ -205,13 +220,10 @@ sync-template:
 		else \
 			cp Template/.prettierrc "$$repo_dir/.prettierrc"; \
 		fi; \
-		if [ -f "$$repo_dir/.gitattributes" ] && grep -E -q "(git-crypt|dataset|emacs-client)" "$$repo_dir/.gitattributes" 2> "/dev/null"; then \
-			: ; \
-		else \
-			cp Template/.gitattributes "$$repo_dir/.gitattributes"; \
-		fi; \
 		if [ -d "$$repo_dir/.scripts/audit" ]; then \
-			cp Template/.scripts/audit/* "$$repo_dir/.scripts/audit/"; \
+			for _af in Template/.scripts/audit/*; do \
+				[ -f "$$_af" ] && _sync_file "$$_af" "$$repo_dir/.scripts/audit/$${_af##*/}"; \
+			done; \
 			chmod 0755 "$$repo_dir"/.scripts/audit/*.py 2> "/dev/null" || true; \
 		fi; \
 		if [ "$$repo_name" = "Vault" ]; then \
