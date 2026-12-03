@@ -45,10 +45,12 @@ A integração é implementada de forma modular e em conformidade estrita POSIX 
 
 ### Atalhos e Comandos Principais:
 
-- **`linux-host`** (aliases: `linux`, `lx`, `debian`, `deb`): Despacha comandos interativos ou inicia um shell completo na VM, abrindo automaticamente no diretório atual quando invocado dentro do `${HOME}` do FreeBSD (com fallback para `~`).
+- **`linux-host`** (aliases: `linux`, `lx`, `debian`, `deb`): Despacha comandos interativos ou inicia um shell completo na VM, abrindo automaticamente no diretório atual quando invocado dentro do `${HOME}` do FreeBSD (com fallback para `~`). Use `lx -` ou `lx --login` (estilo `su -`) para ignorar o `$PWD` do host e abrir direto no `$HOME` da VM:
     ```sh
     lx uname -a
     lx
+    lx -
+    lx - pwd
     ```
 - **`agy-bhyve`** (alias: `agy-lx`, despacho opcional para a VM): Executa o `agy` isolado no Debian sob demanda. Por padrão (`SHELL_RUNTIME=auto`), o **`agy`** usa `agy-compat` (Linuxulator) com fallback automático para `agy-bhyve` caso o binário local não exista; para rotear `agy` para o guest Bhyve diretamente, defina `SHELL_RUNTIME=vm` (ou execute `runtime vm` / `install.sh -r vm`).
     ```sh
