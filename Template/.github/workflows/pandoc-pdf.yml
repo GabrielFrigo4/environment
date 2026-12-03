@@ -62,8 +62,8 @@ jobs:
 
             - name: Install Pandoc & Rendering Toolchain
               run: |
-                  sudo DEBIAN_FRONTEND=noninteractive apt-get update
-                  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                  sudo DEBIAN_FRONTEND=noninteractive apt update
+                  sudo DEBIAN_FRONTEND=noninteractive apt install -y --no-install-recommends \
                       pandoc \
                       texlive-luatex \
                       texlive-latex-recommended \
