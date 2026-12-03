@@ -6,7 +6,7 @@
 
 ## 🧭 Visão Geral & Filosofia Editorial
 
-O **Universal Environment** é um hub de orquestração soberano que governa estações de trabalho heterogêneas (**FreeBSD**, **Linux** e **Windows**) através do **Quarteto de Produtividade** e de uma **Suíte de 4 Editores Autônomos**.
+O **Universal Environment** é um hub de orquestração soberano que governa estações de trabalho heterogêneas (**FreeBSD**, **OpenBSD**, **NetBSD**, **Linux**, **macOS** e **Windows**) através do **Quarteto de Produtividade** e de uma **Suíte de 4 Editores Autônomos**.
 
 Para suportar essa arquitetura sem fragmentação de conhecimento ou atrito operacional, esta pasta reúne a **documentação canônica autoritativa** de todo o ecossistema:
 

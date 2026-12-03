@@ -45,7 +45,7 @@ A integração é implementada de forma modular e em conformidade estrita POSIX 
 
 ### Atalhos e Comandos Principais:
 
-- **`linux-host`** (aliases: `linux`, `lx`, `debian`, `deb`): Despacha comandos interativos ou inicia um shell completo na VM.
+- **`linux-host`** (aliases: `linux`, `lx`, `debian`, `deb`): Despacha comandos interativos ou inicia um shell completo na VM, abrindo automaticamente no diretório atual quando invocado dentro do `${HOME}` do FreeBSD (com fallback para `~`).
     ```sh
     lx uname -a
     lx

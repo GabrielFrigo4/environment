@@ -16,6 +16,7 @@ O repositório **Setup** é o **braço executor de privilégios** do ecossistema
     curl -fsSL "https://raw.githubusercontent.com/GabrielFrigo4/setup/main/bootstrap.sh" | sh
     ```
 3. **Resolução Antifrágil de Privilégios (`ELEVATE`):** Scripts que necessitam de privilégios de superusuário resolvem o binário de elevação dinamicamente e suportam execução direta como root, via `sudo` ou via `doas`.
+4. **Detecção por Família (`DETECTED_DISTRO_FAMILY`) & Stack Dev (`dev-host`):** O núcleo `core/detect.sh` identifica o SO (`linux`, `freebsd`, `openbsd`, `netbsd`, `macos`, `windows`) e a família Linux (`debian`, `arch`, `redhat`, `alpine`, `suse`, `void`), habilitando receitas universais como [`common/vcs/got.sh`](https://github.com/GabrielFrigo4/setup/blob/main/common/vcs/got.sh) (Game of Trees `got`/`tog`) e [`common/languages/java.sh`](https://github.com/GabrielFrigo4/setup/blob/main/common/languages/java.sh) (OpenJDK 25).
 
 ---
 
@@ -44,6 +45,9 @@ Setup/
 │   ├── wasm/
 │   └── web/
 ├── freebsd/
+├── openbsd/
+├── netbsd/
+├── macos/
 ├── linux/
 ├── windows/
 ├── hosts/

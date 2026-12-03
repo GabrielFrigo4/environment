@@ -41,7 +41,7 @@ flowchart TD
 
 O utilitário `vault-perms` (implementado em `core/perms.sh`) é executado automaticamente pelo hook de atualização (`upvt`) ou pode ser acionado manualmente.
 
-### Comportamento em Sistemas UNIX (FreeBSD / Linux):
+### Comportamento em Sistemas UNIX (FreeBSD / OpenBSD / NetBSD / Linux / macOS):
 
 ```sh
 chmod 0700 "${HOME}/.local/share/vault"
