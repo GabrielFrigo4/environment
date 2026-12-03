@@ -40,7 +40,7 @@ A integração é implementada de forma modular e em conformidade estrita POSIX 
 ### Mecanismos de Funcionamento:
 
 1. **Boot Sob Demanda (`_bhyve_ensure_linux`):** Valida se a porta SSH da VM responde ou inicia `vm start "${_bhyve_vm}"` automaticamente sob demanda antes de enviar o comando.
-2. **Preservação de Diretório (`BHYVE_LINUX_WORKDIR`):** Se `BHYVE_LINUX_WORKDIR` estiver configurado e `$PWD` estiver sob esse prefixo, o despachante navega para a mesma pasta no guest (`cd "$PWD"`), realizando fallback silencioso caso invocado fora da árvore compartilhada.
+2. **Preservação de Diretório (`BHYVE_LINUX_WORKDIR` / `${HOME}`):** Se `BHYVE_LINUX_WORKDIR` estiver configurado (ou por padrão usando `${HOME}` do FreeBSD quando `BHYVE_LINUX_WORKDIR` estiver vazia) e `$PWD` estiver sob esse prefixo, o despachante navega para a mesma pasta no guest (`cd -- "$PWD"`), realizando fallback silencioso caso invocado fora da árvore compartilhada.
 3. **Propagação de TTY e Variáveis de Ambiente:** Detecta dinamicamente se o terminal ativo é um pseudoterminal gráfico (PTY) ou um console físico puro (`ttyv*`). Em TTY puro, exporta e propaga `RAW_TTY=1` e `LC_RAW_TTY=1` via opções do OpenSSH (`-o SendEnv=LC_RAW_TTY`), garantindo prompts textuais leves sem mojibake ou fontes ausentes.
 
 ### Atalhos e Comandos Principais:

@@ -10,7 +10,7 @@ O **FreeBSD 15+** opera como a **espinha dorsal soberana** do ambiente de desenv
 
 Em vez de depender de distribuições Linux monolíticas como desktop primário, o ecossistema adota o FreeBSD para:
 
-1. **Controle Absoluto de Recursos:** Governança determinística de memória física dividida matematicamente pela regra de 16 partes entre o cache ARC do ZFS (`4/16`), o host gráfico (`11/16`) e o runtime virtual Bhyve (`1/16`).
+1. **Controle Absoluto de Recursos:** Governança determinística de memória física dividida matematicamente pela regra de 16 partes entre o cache ARC do ZFS (`4/16`), o host gráfico (`10/16`) e o runtime virtual Bhyve (`2/16`).
 2. **Imunidade de Dados (ZFS Nativo):** Proteção integral contra corrupção silenciosa de dados (_bit rot_), compressão transparente ZSTD e snapshots atômicos de todo o sistema.
 3. **Isolamento em Camadas:** O host atua como base para virtualização Tipo-2 (Bhyve) e containers nativos de sistema (Jails e BastilleBSD), mantendo ferramentas invasivas isoladas de processos críticos.
 

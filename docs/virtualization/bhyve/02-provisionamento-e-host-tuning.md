@@ -22,7 +22,7 @@ As receitas automatizadas deste processo residem em [`Setup/freebsd/container/bh
 
 ## ⚙️ 2. Calibração do Kernel e Governança do ZFS ARC
 
-O OpenZFS moderno no FreeBSD gerencia dinamicamente o ARC em coordenação com o subsistema de memória virtual (VM pager) do kernel. Para evitar contenção entre o ARC e a memória física alocada (_wired memory_) pelo hipervisor, dimensionamos a VM para 1/16 da memória RAM (1 GB em máquina de 16 GB, mantendo 4/16 para ZFS ARC [min 1 GB, max 4 GB] e 11/16 livres para o Host e DRM) e desativamos a filtragem de pacotes nas bridges virtuais.
+O OpenZFS moderno no FreeBSD gerencia dinamicamente o ARC em coordenação com o subsistema de memória virtual (VM pager) do kernel. Para evitar contenção entre o ARC e a memória física alocada (_wired memory_) pelo hipervisor, dimensionamos a VM para 2/16 da memória RAM (2 GB em máquina de 16 GB, piso 1 GB e teto 4 GB, mantendo 4/16 para ZFS ARC [min 1 GB, max 4 GB] e 10/16 livres para o Host e DRM) e desativamos a filtragem de pacotes nas bridges virtuais.
 
 Configurações persistentes aplicadas em `/etc/rc.conf` e `/etc/sysctl.conf`:
 

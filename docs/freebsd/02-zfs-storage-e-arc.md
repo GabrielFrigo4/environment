@@ -1,6 +1,6 @@
 # 🗄️ Storage OpenZFS & Governança de Memória ARC
 
-> Arquitetura de datasets, particionamento matemático de memória física em 16 partes (4/16 ARC, 11/16 Host, 1/16 VM), integridade de dados e política de snapshots no FreeBSD.
+> Arquitetura de datasets, particionamento matemático de memória física em 16 partes (4/16 ARC, 10/16 Host, 2/16 VM), integridade de dados e política de snapshots no FreeBSD.
 
 ---
 
@@ -16,8 +16,8 @@ O **OpenZFS** é o subsistema de armazenamento padrão do FreeBSD. Ele unifica o
 flowchart TD
     RAM["Memória RAM Total (16 GB)"]
     ARC["1. ZFS ARC Cache (4/16 = 4 GB)<br/>• Cache em RAM de leitura ultra-rápida<br/>• Teto estrito via arc.max (min 1 GB, max 4 GB)"]
-    HOST["2. Host Desktop + GPU DRM (11/16 = 11 GB)<br/>• KDE Plasma 6 Wayland<br/>• Browsers, Editores, Daemons"]
-    VM["3. Bhyve Linux VM (1/16 = 1 GB)<br/>• Debian 13 Headless<br/>• Google Antigravity & Podman"]
+    HOST["2. Host Desktop + GPU DRM (10/16 = 10 GB)<br/>• KDE Plasma 6 Wayland<br/>• Browsers, Editores, Daemons"]
+    VM["3. Bhyve Linux VM (2/16 = 2 GB)<br/>• Debian 13 Headless<br/>• Google Antigravity & Podman"]
 
     RAM --> ARC
     RAM --> HOST
@@ -32,15 +32,15 @@ Em estações de trabalho de 16 GB rodando simultaneamente ZFS, ambiente gráfic
 
 O ecossistema implementa o **Algoritmo de Proporção de 16 Partes** através da receita [`Setup/freebsd/desktop/system/zfs-arc.sh`](../../Setup/freebsd/desktop/system/zfs-arc.sh):
 
-$$\text{Memória Total} = \frac{4}{16}\text{ (ARC Cache)} + \frac{11}{16}\text{ (Host Desktop + GPU)} + \frac{1}{16}\text{ (Bhyve VM)}$$
+$$\text{Memória Total} = \frac{4}{16}\text{ (ARC Cache)} + \frac{10}{16}\text{ (Host Desktop + GPU)} + \frac{2}{16}\text{ (Bhyve VM)}$$
 
 ### Tabela de Dimensionamento Prático (16 GB):
 
 | Componente             | Proporção                             | Memória Alocada (16 GB) | Mecanismo de Aplicação                                    |
 | :--------------------- | :------------------------------------ | :---------------------- | :-------------------------------------------------------- |
 | **ZFS ARC Cache**      | $4/16$ (25%) [piso 1 GB, teto 4 GB]   | **4.096 MB** (4 GB)     | `/etc/sysctl.conf` (`vfs.zfs.arc.max`, `vfs.zfs.arc.min`) |
-| **Host Desktop + GPU** | $11/16$ (68.75%)                      | **11.264 MB** (11 GB)   | Limite operacional do KDE Plasma e drivers DRM            |
-| **Bhyve Linux VM**     | $1/16$ (6.25%) [piso 1 GB, teto 2 GB] | **1.024 MB** (1 GB)     | Configuração da VM (`debian.conf`)                        |
+| **Host Desktop + GPU** | $10/16$ (62.5%)                       | **10.240 MB** (10 GB)   | Limite operacional do KDE Plasma e drivers DRM            |
+| **Bhyve Linux VM**     | $2/16$ (12.5%) [piso 1 GB, teto 4 GB] | **2.048 MB** (2 GB)     | Configuração da VM (`debian.conf`)                        |
 
 > [!NOTE]
 > **Swap em ZVOL (`org.freebsd:swap=on`):** Quando o volume `zroot/swap` possui a propriedade ZFS `org.freebsd:swap=on`, o próprio `zvol` rc.d ativa a partição swap no boot. Não adicione `/dev/zvol/zroot/swap` manualmente no `/etc/fstab`, evitando erros `Device already in use` no `swapon -a` (regra automatizada por `zfs-arc.sh`).

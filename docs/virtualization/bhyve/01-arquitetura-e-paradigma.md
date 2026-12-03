@@ -44,7 +44,7 @@ O host FreeBSD exporta `${HOME}` com a diretiva `-mapall=<user> <guest-ip>`. O g
 
 ### 3. Preservação de Contexto de Diretório (`$PWD`)
 
-O despachante interativo [`linux-host`](../../../Shell/target/freebsd/bhyve.sh) e seus derivados capturam a variável `$PWD` do shell no FreeBSD (sob `BHYVE_LINUX_WORKDIR`) e injetam a navegação correspondente no Debian (`cd "$PWD"`), com fallback gracioso para o diretório base quando o comando for invocado fora da árvore exportada (como `/usr/ports` ou `/tmp`).
+O despachante interativo [`linux-host`](../../../Shell/target/freebsd/bhyve.sh) e seus derivados capturam a variável `$PWD` do shell no FreeBSD (sob `BHYVE_LINUX_WORKDIR`, ou automaticamente dentro de `${HOME}` por padrão) e injetam a navegação correspondente no Debian (`cd -- "$PWD"`), com fallback gracioso para a home do guest quando o comando for invocado fora da árvore exportada (como `/usr/ports` ou `/tmp`).
 
 ### 4. Propagação Transparente de TTY e Sinais
 
