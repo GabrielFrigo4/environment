@@ -44,5 +44,11 @@
 
 ---
 
+## 📌 Backlog & Próximas Evoluções
+
+- **Sincronização Híbrida de Templates (`make sync-template`):** Evoluir o mecanismo de propagação do `Template/` para suportar, além da sincronização integral de arquivo (`template:sync`), a **sincronização parcial por blocos delimitados** (ex: marcadores `# template:sync:local` / `<!-- template:sync:local -->` ou blocos delimitados) em todos os arquivos gerenciados (`.gitattributes`, `.gitignore`, `AGENTS.md`, `CONTRIBUTING.md`, workflows `.github/workflows/*`, etc.). Dessa forma, repositórios com customizações específicas (como filtros `git-crypt` no `Vault`, regras de `dataset` ou ajustes de projeto) mantêm a base canônica do `Template/` sempre atualizada sem sobrescrever suas seções locais.
+
+---
+
 > [!TIP]
 > Para detalhes sobre a arquitetura e convenções de engenharia, consulte o [PRINCIPLES.md](PRINCIPLES.md) e o [ENVIRONMENT.md](ENVIRONMENT.md).
