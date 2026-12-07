@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+# ----------------------------------------------------------------
+# Test: Hybrid Static Template Synchronizer
+# ----------------------------------------------------------------
+
+import importlib.util
+import os
+import tempfile
+
+_SCRIPT = os.path.join(os.path.dirname(__file__), "sync-template.py")
+_SPEC = importlib.util.spec_from_file_location("sync_template", _SCRIPT)
+sync_mod = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(sync_mod)
+
+
+def run_tests():
+    with tempfile.TemporaryDirectory() as tmp:
+        tpl_dir = os.path.join(tmp, "Template")
+        repo = os.path.join(tmp, "DemoRepo")
+        vault = os.path.join(tmp, "Vault")
+        os.makedirs(os.path.join(tpl_dir, ".githooks"))
+        os.makedirs(os.path.join(tpl_dir, ".github", "workflows"))
+        os.makedirs(os.path.join(repo, ".git"))
+        os.makedirs(os.path.join(vault, ".git"))
+
+        for fname, body in (
+            (".githooks/pre-commit", "#!/usr/bin/env sh\n# template:sync\necho hook_v2\n"),
+            (".githooks/commit-msg", "#!/usr/bin/env sh\n# template:sync\necho msg_v2\n"),
+            (".github/workflows/ci.yml", "# template:sync\nname: CI_V2\n"),
+            (".editorconfig", "# template:sync\nroot = true\n"),
+            (".gitattributes", "# template:sync\n* text=auto\n"),
+            (".gitignore", "# template:sync\n*.tmp\n"),
+            (".prettierrc", "{\"useTabs\": true}\n"),
+            ("PRINCIPLES.md", "<!-- template:sync -->\n# Principles V2\n"),
+            ("CONTRIBUTING.md", "<!-- template:sync -->\n# Contributing V2\n"),
+            ("AGENTS.md", "<!-- template:sync -->\n# Agents V2\n"),
+            ("LICENSE", "MIT License\nCopyright (c) Gabriel Frigo\n"),
+        ):
+            p = os.path.join(tpl_dir, fname)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w", encoding="utf-8", newline="") as fp:
+                fp.write(body)
+
+        with open(os.path.join(repo, ".gitattributes"), "w", encoding="utf-8") as fp:
+            fp.write(
+                "# template:sync\n* text=old\n\n"
+                "# template:sync:local:start\n*.secret filter=git-crypt\n# template:sync:local:end\n"
+            )
+        with open(os.path.join(repo, ".gitignore"), "w", encoding="utf-8") as fp:
+            fp.write("# template:sync\n*.old\n\n# template:sync:local\n/Vault/\n")
+        with open(os.path.join(repo, "AGENTS.md"), "w", encoding="utf-8") as fp:
+            fp.write(
+                "<!-- template:sync -->\n# Old Agents\n\n"
+                "<!-- template:sync:local:start -->\n## Local Rules\n- Keep this\n<!-- template:sync:local:end -->\n"
+            )
+        with open(os.path.join(repo, "CONTRIBUTING.md"), "w", encoding="utf-8") as fp:
+            fp.write("# Custom Frozen Contributing\n")
+
+        sync_mod.sync_repo(repo, tpl_dir, bootstrap=False, dry_run=True)
+        assert "* text=old" in sync_mod.read_text(os.path.join(repo, ".gitattributes"))
+
+        sync_mod.sync_repo(repo, tpl_dir, bootstrap=False, dry_run=False)
+        ga = sync_mod.read_text(os.path.join(repo, ".gitattributes"))
+        assert "* text=auto" in ga and "*.secret filter=git-crypt" in ga
+        gi = sync_mod.read_text(os.path.join(repo, ".gitignore"))
+        assert "*.tmp" in gi and "# template:sync:local\n/Vault/\n" in gi
+        ag = sync_mod.read_text(os.path.join(repo, "AGENTS.md"))
+        assert "# Agents V2" in ag and "## Local Rules\n- Keep this" in ag
+        assert sync_mod.read_text(os.path.join(repo, "CONTRIBUTING.md")) == "# Custom Frozen Contributing\n"
+
+        sync_mod.sync_repo(repo, tpl_dir, bootstrap=False, dry_run=False)
+        assert sync_mod.read_text(os.path.join(repo, ".gitattributes")) == ga
+        assert sync_mod.read_text(os.path.join(repo, ".gitignore")) == gi
+        assert sync_mod.read_text(os.path.join(repo, "AGENTS.md")) == ag
+
+        sync_mod.sync_repo(vault, tpl_dir, bootstrap=False, dry_run=False)
+        assert (os.stat(os.path.join(vault, ".githooks", "pre-commit")).st_mode & 0o777) == 0o700
+        assert (os.stat(os.path.join(vault, "AGENTS.md")).st_mode & 0o777) == 0o600
+        assert (os.stat(os.path.join(repo, "AGENTS.md")).st_mode & 0o777) == 0o644
+        assert (os.stat(os.path.join(repo, ".githooks", "pre-commit")).st_mode & 0o777) == 0o755
+
+    print("OK: test-sync-template.py")
+
+
+if __name__ == "__main__":
+    run_tests()

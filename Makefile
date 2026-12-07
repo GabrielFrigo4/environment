@@ -179,63 +179,7 @@ upgit:
 	echo "✅ Repositórios Git atualizados!"
 
 sync-template:
-	echo "🔄 Sincronizando arquétipo Template em todos os repositórios Git..."
-	_workspace_root="$${WORKSPACE_ROOT:-$$(cd .. && pwd)}"; \
-	_sync_file() { \
-		_src="$$1"; _dst="$$2"; _boot="$${BOOTSTRAP_SYNC:-0}"; \
-		[ -f "$${_src}" ] || return 0; \
-		if [ ! -f "$${_dst}" ] || head -n 5 "$${_dst}" 2> "/dev/null" | grep -Fq "template:sync"; then \
-			cp "$${_src}" "$${_dst}"; \
-		elif [ "$${_boot}" = "1" ]; then \
-			case "$${_dst##*/}" in \
-				AGENTS.md) return 0 ;; \
-				.gitattributes) grep -E -q "(git-crypt|dataset|emacs-client)" "$${_dst}" 2> "/dev/null" && return 0 ;; \
-				CONTRIBUTING.md) [ "$$(basename "$$(dirname "$${_dst}")")" = "Environment" ] && return 0 ;; \
-			esac; \
-			cp "$${_src}" "$${_dst}"; \
-		fi; \
-	}; \
-	find "$${_workspace_root}" \
-		\( -name "OSS" -o -name "Open Source" -o -name "usr" -o -name "elpaca" -o -name "node_modules" -o -name ".venv" -o -name "var" -o -name "tmp" \) -prune \
-		-o \( -name ".git" \) -print | while read -r git_entry; do \
-		repo_dir="$$(dirname "$$git_entry")"; \
-		repo_name="$$(basename "$$repo_dir")"; \
-		echo "  📦 Sincronizando: $$repo_name ($$repo_dir)"; \
-		mkdir -p "$$repo_dir/.githooks" "$$repo_dir/.github/workflows"; \
-		_sync_file Template/.githooks/pre-commit "$$repo_dir/.githooks/pre-commit"; \
-		_sync_file Template/.githooks/commit-msg "$$repo_dir/.githooks/commit-msg"; \
-		_sync_file Template/.github/workflows/ci.yml "$$repo_dir/.github/workflows/ci.yml"; \
-		_sync_file Template/.editorconfig "$$repo_dir/.editorconfig"; \
-		_sync_file Template/.gitattributes "$$repo_dir/.gitattributes"; \
-		if [ "$$repo_name" != "Environment" ]; then \
-			_sync_file Template/PRINCIPLES.md "$$repo_dir/PRINCIPLES.md"; \
-			_sync_file Template/CONTRIBUTING.md "$$repo_dir/CONTRIBUTING.md"; \
-			_sync_file Template/AGENTS.md "$$repo_dir/AGENTS.md"; \
-			if [ ! -f "$$repo_dir/LICENSE" ] || grep -Fq "Gabriel Frigo" "$$repo_dir/LICENSE" 2> "/dev/null"; then \
-				cp Template/LICENSE "$$repo_dir/LICENSE"; \
-			fi; \
-		fi; \
-		if [ -f "$$repo_dir/.prettierrc" ] && grep -q "svelte" "$$repo_dir/.prettierrc" 2> "/dev/null"; then \
-			: ; \
-		else \
-			cp Template/.prettierrc "$$repo_dir/.prettierrc"; \
-		fi; \
-		if [ -d "$$repo_dir/.scripts/audit" ]; then \
-			for _af in Template/.scripts/audit/*; do \
-				[ -f "$$_af" ] && _sync_file "$$_af" "$$repo_dir/.scripts/audit/$${_af##*/}"; \
-			done; \
-			chmod 0755 "$$repo_dir"/.scripts/audit/*.py 2> "/dev/null" || true; \
-		fi; \
-		if [ "$$repo_name" = "Vault" ]; then \
-			chmod 0700 "$$repo_dir"/.githooks/* 2> "/dev/null" || true; \
-			chmod 0600 "$$repo_dir"/*.md "$$repo_dir"/.editorconfig "$$repo_dir"/.gitattributes "$$repo_dir"/.prettierrc "$$repo_dir"/.github/workflows/ci.yml "$$repo_dir"/LICENSE 2> "/dev/null" || true; \
-		else \
-			chmod 0755 "$$repo_dir"/.githooks/* 2> "/dev/null" || true; \
-			chmod 0644 "$$repo_dir"/*.md "$$repo_dir"/.editorconfig "$$repo_dir"/.gitattributes "$$repo_dir"/.prettierrc "$$repo_dir"/.github/workflows/ci.yml "$$repo_dir"/LICENSE 2> "/dev/null" || true; \
-		fi; \
-		git -C "$$repo_dir" config core.hooksPath .githooks 2> "/dev/null" || true; \
-	done
-	echo "✅ Todos os repositórios foram sincronizados com o Template!"
+	PYTHONPYCACHEPREFIX="$${PYTHONPYCACHEPREFIX:-$$HOME/.cache/pycache}" PYTHONDONTWRITEBYTECODE=1 python3 .scripts/sync-template.py
 
 sync-docs:
 	echo "📖 Sincronizando documentação canônica do hub (ENVIRONMENT.md e PRINCIPLES.md)..."
@@ -404,6 +348,7 @@ test:
 	for dir in Setup Vault Profile Editor; do \
 		[ -d "$$dir" ] && find "$$dir" -name "*.sh" -not -path "*/.git/*" -exec "$$_sh" -n {} +; \
 	done
+	PYTHONPYCACHEPREFIX="$${PYTHONPYCACHEPREFIX:-$$HOME/.cache/pycache}" PYTHONDONTWRITEBYTECODE=1 python3 .scripts/test-sync-template.py
 	[ -d "Shell" ] && (cd Shell && $(MAKE) test)
 	echo "✅ Sintaxe de todos os scripts está perfeita!"
 

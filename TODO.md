@@ -40,13 +40,14 @@
 - **Aweww — "LSP da Web" & MPV IPC:** Hidratação assíncrona de páginas web dinâmicas via motor headless Dual-Engine (Chromium-first com `--dump-dom` por SO, fallback nativo EWW), pesquisa sem captcha, perfil efêmero temporário (`aweww-profile/`) e reprodução multimídia assíncrona com sentinelas defensivas prevenindo processos zumbis.
 - **Paridade de Mouse e Cursor em Raw TTY:** Protocolo SGR 1006 no console FreeBSD para Vim e NeoVim, cursor colorido em bloco por modo no TTY e `:terminal` embutido sincronizado com 16 cores.
 - **Suíte Tripartite Windows Hardened:** Resolução da inconsistência dual `Path`/`PATH` no NuShell, eliminação de recursão de aliases circulares no PowerShell (`Clean-System`) e paridade total de atalhos do Antigravity CLI (`agy`).
+- **Sincronização Híbrida de Templates (`make sync-template` + `.scripts/sync-template.py`):** Motor em Python stdlib que mantém sincronia total (`template:sync`) e preservação de customizações locais em blocos delimitados (`# template:sync:local:start`..`:end` / `<!-- template:sync:local:start -->`..`<!-- template:sync:local:end -->`) ou cauda até EOF (`# template:sync:local` / `<!-- template:sync:local -->`), cobrindo `.gitattributes`, `.gitignore`, `AGENTS.md`, `CONTRIBUTING.md`, `PRINCIPLES.md`, `.editorconfig`, `.github/workflows/ci.yml` e `.scripts/audit/*` com testes automatizados em `.scripts/test-sync-template.py`.
 - **Hermetismo e Soberania:** O ecossistema é 100% autônomo e opera sem qualquer dependência externa ou intervenção manual pós-clone.
 
 ---
 
 ## 📌 Backlog & Próximas Evoluções
 
-- **Sincronização Híbrida de Templates (`make sync-template`):** Evoluir o mecanismo de propagação do `Template/` para suportar, além da sincronização integral de arquivo (`template:sync`), a **sincronização parcial por blocos delimitados** (ex: marcadores `# template:sync:local` / `<!-- template:sync:local -->` ou blocos delimitados) em todos os arquivos gerenciados (`.gitattributes`, `.gitignore`, `AGENTS.md`, `CONTRIBUTING.md`, workflows `.github/workflows/*`, etc.). Dessa forma, repositórios com customizações específicas (como filtros `git-crypt` no `Vault`, regras de `dataset` ou ajustes de projeto) mantêm a base canônica do `Template/` sempre atualizada sem sobrescrever suas seções locais.
+- **Nenhuma pendência ativa:** Todas as evoluções planejadas para o orquestrador central estão implementadas e verificadas.
 
 ---
 
