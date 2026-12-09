@@ -377,7 +377,7 @@ actions:
 		echo "Erro: GitHub CLI (gh) não encontrado."; \
 		exit 1; \
 	fi
-	for _id in $$(gh run list --limit 2 --json databaseId --jq '.[].databaseId'); do \
+	for _id in $$(gh run list --limit 2 --json databaseId,workflowName --jq 'sort_by(.workflowName) | .[].databaseId'); do \
 		gh run view "$$_id"; \
 	done
 
