@@ -7,7 +7,7 @@ MAKEFLAGS += --no-print-directory -s
 # Makefile: Universal Environment
 # ----------------------------------------------------------------
 
-.PHONY: help status audit sync-docs sync-template scaffold pull update test fix-banners ci doctor clone hooks format prettier lint-format bench uped upgit strip install deploy bootstrap main clean
+.PHONY: actions actions-logs actions-rerun help status audit sync-docs sync-template scaffold pull update test fix-banners ci doctor clone hooks format prettier lint-format bench uped upgit strip install deploy bootstrap main clean
 
 REPOS     = Setup Shell Vault Profile
 EDITORS   = Editor/Emacs Editor/Helix Editor/NeoVim Editor/Vim
@@ -64,7 +64,7 @@ clone:
 	echo "🔐 Verificando repositórios privados..."
 	for entry in $(PRIVATE_REPOS); do \
 		dir=$${entry%%:*}; \
-		repo=$${entry##*:}; \
+		repo=$$(printf '%s' "$$entry" | cut -d: -f2); \
 		if [ -e "$$dir/.git" ]; then \
 			echo "  ℹ️  $$dir já clonado."; \
 		elif command -v gh > "/dev/null" 2>&1 && gh repo clone "$$repo" "$$dir" 2> "/dev/null"; then \
@@ -170,9 +170,9 @@ upgit:
 	echo "🔄 Atualizando repositórios Git..."
 	find . \( -type d -name ".git" -print -prune \) -o \( -type f -name ".git" -print \) 2> "/dev/null" | awk '{ n=split($$0, a, "/"); print n, $$0 }' | sort -n -k1,1 | cut -d' ' -f2- | while read -r g; do \
 		d="$$(dirname "$$g")"; \
-		echo "# ----------------------------------------------------------------"; \
-		echo "# $$d"; \
-		echo "# ----------------------------------------------------------------"; \
+		echo "================================================================"; \
+		echo ">> $$d"; \
+		echo "================================================================"; \
 		git -C "$$d" pull --ff-only 2> "/dev/null" || git -C "$$d" pull || echo "⚠️  Falha ao atualizar $$d"; \
 		echo ""; \
 	done
@@ -368,6 +368,36 @@ ci: test audit lint-format
 	echo "⚡ Medindo benchmark de inicialização do Shell..."
 	(cd Shell && sh .githooks/pre-commit)
 	echo "🚀 Ecossistema 100% pronto para produção e commits!"
+
+### ================================
+### GITHUB ACTIONS CLI
+### ================================
+actions:
+	if ! command -v gh > "/dev/null" 2>&1; then \
+		echo "Erro: GitHub CLI (gh) não encontrado."; \
+		exit 1; \
+	fi
+	for _id in $$(gh run list --limit 2 --json databaseId --jq '.[].databaseId'); do \
+		gh run view "$$_id"; \
+	done
+
+actions-logs:
+	if ! command -v gh > "/dev/null" 2>&1; then \
+		echo "Erro: GitHub CLI (gh) não encontrado."; \
+		exit 1; \
+	fi
+	for _id in $$(gh run list --limit 5 --json databaseId,conclusion --jq '.[] | select(.conclusion=="failure" or .conclusion=="cancelled") | .databaseId'); do \
+		gh run view "$$_id" --log-failed; \
+	done
+
+actions-rerun:
+	if ! command -v gh > "/dev/null" 2>&1; then \
+		echo "Erro: GitHub CLI (gh) não encontrado."; \
+		exit 1; \
+	fi
+	for _id in $$(gh run list --limit 5 --json databaseId,conclusion --jq '.[] | select(.conclusion=="failure" or .conclusion=="cancelled") | .databaseId'); do \
+		gh run rerun "$$_id" --failed; \
+	done
 
 ### ================================
 ### CLEANUP

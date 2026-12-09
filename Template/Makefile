@@ -10,7 +10,7 @@ MAKEFLAGS += --no-print-directory -s
 APP         ?= {{APP_NAME}}
 VERSION     != cat VERSION 2> "/dev/null" || echo "0.1.0-dev"
 
-.PHONY: help hooks dev build build-latex build-pandoc release-map post-release check test audit format prettier lint ci clean
+.PHONY: help hooks dev build build-latex build-pandoc release-map post-release check test audit format prettier lint ci actions actions-logs actions-rerun clean
 
 ### ================================
 ### HELP & DOCUMENTATION
@@ -35,6 +35,9 @@ help:
 	cmd "prettier"       "Formata documentações Markdown com Prettier"; \
 	cmd "lint"           "Valida formatação sem modificar arquivos"; \
 	cmd "ci"             "Executa pipeline local completa (check test lint audit)"; \
+	cmd "actions"        "Resume os 2 últimos runs do GitHub Actions (via gh)"; \
+	cmd "actions-logs"   "Exibe logs de falha dos últimos runs do GitHub Actions"; \
+	cmd "actions-rerun"  "Re-executa apenas jobs falhos/cancelados no GitHub Actions"; \
 	sec "Manutenção & Limpeza:"; \
 	cmd "clean"          "Remove artefatos de build, caches e ambientes virtuais (.venv)"; \
 	echo ""
@@ -130,6 +133,36 @@ lint:
 
 ci: check test audit lint
 	echo "🚀 Pipeline local aprovada com 100% de sucesso!"
+
+### ================================
+### GITHUB ACTIONS CLI
+### ================================
+actions:
+	if ! command -v gh > "/dev/null" 2>&1; then \
+		echo "Erro: GitHub CLI (gh) não encontrado."; \
+		exit 1; \
+	fi
+	for _id in $$(gh run list --limit 2 --json databaseId --jq '.[].databaseId'); do \
+		gh run view "$$_id"; \
+	done
+
+actions-logs:
+	if ! command -v gh > "/dev/null" 2>&1; then \
+		echo "Erro: GitHub CLI (gh) não encontrado."; \
+		exit 1; \
+	fi
+	for _id in $$(gh run list --limit 5 --json databaseId,conclusion --jq '.[] | select(.conclusion=="failure" or .conclusion=="cancelled") | .databaseId'); do \
+		gh run view "$$_id" --log-failed; \
+	done
+
+actions-rerun:
+	if ! command -v gh > "/dev/null" 2>&1; then \
+		echo "Erro: GitHub CLI (gh) não encontrado."; \
+		exit 1; \
+	fi
+	for _id in $$(gh run list --limit 5 --json databaseId,conclusion --jq '.[] | select(.conclusion=="failure" or .conclusion=="cancelled") | .databaseId'); do \
+		gh run rerun "$$_id" --failed; \
+	done
 
 ### ================================
 ### CLEANUP

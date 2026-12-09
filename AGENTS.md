@@ -65,8 +65,16 @@ O **Environment** é o **orquestrador e ponto de entrada** do ecossistema. Ele *
     - _Bloqueio de `native_swarm` e Polling via Cron:_ É vedado invocar a tool `swarm` por iniciativa própria (restrita a pedidos com a palavra literal `"swarm"`). É proibido utilizar `schedule` (cron) para monitoramento periódico de agentes.
     - _Herança Dinâmica & Papéis Semânticos Agnósticos:_ Em chamadas de delegação (`invoke_subagent`, `swarm`), utilize por padrão a herança nativa do modelo ativo da sessão (`Model: 'inherit'` ou omissão explícita) — ou o tier rápido nativo exposto pelo runtime atual, sem fixar nomes comerciais ou versões. Estruture a delegação nos papéis _Master Orchestrator / Planner Agent_, _Specialist Sub-Agent / Execution Worker_ e _Adversarial Verifier / QA Agent_.
 17. **Soberania e Isolamento de Repositórios Open Source (`**/Open Source/**`):** Projetos de terceiros sob diretórios `Open Source/` (ou legados `OSS/`) são estritamente somente-leitura para operações globais, templates, formatação ou auditoria.
+18. **Pontos de Restauração ZFS Atômicos (`bectl`):** No host FreeBSD bare-metal root-on-ZFS, execute `checkpoint` (ou `Setup/freebsd/common/system/restore.sh checkpoint agent`) antes de alterações sensíveis no sistema operacional (`/etc`, `/boot`, `sysrc`, `pkg`, `hosts/vostro3520-freebsd.sh`), mantendo rotação estrita 1-para-1 no slot `env-auto-agent-*` sem acumular BEs órfãos.
 
 ---
+
+## ⚡ Filosofia Out-of-the-Box (Zero-Friction)
+
+Todo componente deste ecossistema (`Shell`, `Setup`, `Profile`, `Vault`, `Template` e a suíte de editores) nasce para funcionar **out-of-the-box**, sem micro-configurações manuais:
+
+- **Provisionamento completo em um comando:** `lx`, `fb`, `ob`, `nb`, `il` (VMs) e `fbc`, `lxc`, `ilc` (containers) auto-instalam dependências de host ausentes, baixam imagens oficiais verificadas, aplicam o perfil escolhido (`--env`, `--server`, `--dev`) e transferem/destravam `vault.key` automaticamente quando `--vault` é solicitado.
+- **Compatibilidade Linux pronta para daemons:** no FreeBSD (Linuxulator) e no OmniOS (LX-branded Zones), `lxc` provisiona **Devuan + OpenRC** com bloqueio preventivo contra `systemd`, garantindo que bancos de dados e serviços (`postgresql`, `mariadb`, `mongodb`, `nginx`) subam redondos de primeira via `rc-service`.
 
 ## 🛡️ Regra da Proatividade e Correção Contínua (Boy Scout Rule)
 
