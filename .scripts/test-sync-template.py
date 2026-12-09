@@ -35,7 +35,7 @@ def run_tests():
             ("CONTRIBUTING.md", "<!-- template:sync -->\n# Contributing V2\n"),
             ("AGENTS.md", "<!-- template:sync -->\n# Agents V2\n"),
             ("LICENSE", "MIT License\nCopyright (c) Gabriel Frigo\n"),
-            ("Makefile", ".POSIX:\n# template:sync\nactions:\n\t@echo ok\n"),
+            ("Makefile", ".POSIX:\n# template:sync\n# template:sync:local:start actions_repos\nACTIONS_REPOS = .\n# template:sync:local:end actions_repos\nactions:\n\t@echo ok\nactions-audit:\n\t@echo audit\n"),
         ):
             p = os.path.join(tpl_dir, fname)
             os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -57,7 +57,7 @@ def run_tests():
         with open(os.path.join(repo, "CONTRIBUTING.md"), "w", encoding="utf-8") as fp:
             fp.write("# Custom Frozen Contributing\n")
         with open(os.path.join(repo, "Makefile"), "w", encoding="utf-8") as fp:
-            fp.write(".POSIX:\n# template:sync\n# template:sync:local:start\ntest:\n\t@echo local\n# template:sync:local:end\n")
+            fp.write(".POSIX:\n# template:sync\n# template:sync:local:start actions_repos\nACTIONS_REPOS = . SubA SubB\n# template:sync:local:end actions_repos\n# template:sync:local:start\ntest:\n\t@echo local\n# template:sync:local:end\n")
 
         sync_mod.sync_repo(repo, tpl_dir, bootstrap=False, dry_run=True)
         assert "* text=old" in sync_mod.read_text(os.path.join(repo, ".gitattributes"))
@@ -71,7 +71,7 @@ def run_tests():
         assert "# Agents V2" in ag and "## Local Rules\n- Keep this" in ag
         assert sync_mod.read_text(os.path.join(repo, "CONTRIBUTING.md")) == "# Custom Frozen Contributing\n"
         mk = sync_mod.read_text(os.path.join(repo, "Makefile"))
-        assert "actions:" in mk and "echo local" in mk
+        assert "actions:" in mk and "actions-audit:" in mk and "ACTIONS_REPOS = . SubA SubB" in mk and "echo local" in mk
 
         sync_mod.sync_repo(repo, tpl_dir, bootstrap=False, dry_run=False)
         assert sync_mod.read_text(os.path.join(repo, ".gitattributes")) == ga
