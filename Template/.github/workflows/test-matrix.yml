@@ -1,0 +1,125 @@
+# Blueprint: Canonical 7-OS CI/CD Test Matrix
+# Ordem canônica: linux -> freebsd -> openbsd -> netbsd -> illumos -> macos -> windows
+name: Tests
+
+on:
+    push:
+        branches: [main, master]
+    pull_request:
+        branches: [main, master]
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+env:
+    FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+    linux:
+        name: 🐧 Linux (Ubuntu) Matrix
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+
+            - name: Run Tests in Linux
+              run: make test
+
+    freebsd:
+        name: 😈 FreeBSD Matrix
+        runs-on: ubuntu-24.04
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+
+            - name: Run Tests in FreeBSD
+              uses: vmactions/freebsd-vm@v1
+              with:
+                  usesh: true
+                  cache-after-prepare: true
+                  envs: "CI GITHUB_ACTIONS"
+                  prepare: |
+                      pkg install -r FreeBSD-ports -y python3 gmake git
+                  run: |
+                      gmake test
+
+    openbsd:
+        name: 🐡 OpenBSD Matrix
+        runs-on: ubuntu-24.04
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+
+            - name: Run Tests in OpenBSD
+              uses: vmactions/openbsd-vm@v1
+              with:
+                  usesh: true
+                  cache-after-prepare: true
+                  envs: "CI GITHUB_ACTIONS"
+                  prepare: |
+                      pkg_add -I python%3 gmake git || true
+                  run: |
+                      gmake test
+
+    netbsd:
+        name: 🚩 NetBSD Matrix
+        runs-on: ubuntu-24.04
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+
+            - name: Run Tests in NetBSD
+              uses: vmactions/netbsd-vm@v1
+              with:
+                  usesh: true
+                  cache-after-prepare: true
+                  envs: "CI GITHUB_ACTIONS"
+                  run: |
+                      export PATH="/usr/pkg/bin:/usr/pkg/sbin:/usr/sbin:${PATH}"
+                      make test
+
+    illumos:
+        name: ☀️ illumos (OmniOS) Matrix
+        runs-on: ubuntu-24.04
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+
+            - name: Run Tests in illumos (OmniOS)
+              uses: vmactions/omnios-vm@v1
+              with:
+                  usesh: true
+                  cache-after-prepare: true
+                  run: |
+                      set -e
+                      export PATH="/usr/gnu/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH}"
+                      make test
+
+    macos:
+        name: 🍎 macOS (Darwin) Matrix
+        runs-on: macos-latest
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+
+            - name: Run Tests in macOS
+              run: make test
+
+    windows:
+        name: 🪟 Windows (MSYS2 UCRT64) Matrix
+        runs-on: windows-latest
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+
+            - name: Setup MSYS2
+              uses: msys2/setup-msys2@v2
+              with:
+                  msystem: UCRT64
+                  update: true
+                  install: make git
+
+            - name: Run Tests in Windows (MSYS2 UCRT64)
+              shell: msys2 {0}
+              run: make test

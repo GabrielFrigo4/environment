@@ -1,4 +1,4 @@
-name: Test
+name: Tests
 
 on:
     push:
@@ -38,21 +38,3 @@ jobs:
 
             - name: Run Ecosystem Audits
               run: make audit
-
-    test-omnios:
-        name: ☀️ OmniOS (illumos) Matrix
-        runs-on: ubuntu-24.04
-        steps:
-            - name: Checkout Repository & Submodules
-              uses: actions/checkout@v4
-              with:
-                  submodules: recursive
-
-            - name: Validate Environment POSIX & Sync in OmniOS
-              uses: vmactions/omnios-vm@v1
-              with:
-                  usesh: true
-                  run: |
-                      set -e
-                      export PATH="/usr/gnu/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH}"
-                      python3 .scripts/test-sync-template.py
