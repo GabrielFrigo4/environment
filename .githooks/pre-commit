@@ -446,9 +446,10 @@ for shell_bin, targets in ((bash_bin, bash_targets), (zsh_bin, zsh_targets), (sh
 
 for p in py_targets:
     try:
-        py_compile.compile(p, doraise=True)
-    except py_compile.PyCompileError as exc:
-        sys.stderr.write(f"❌ [pre-commit] Python syntax error in {exc.msg}\n")
+        with open(p, "rb") as fp:
+            compile(fp.read(), p, "exec")
+    except SyntaxError as exc:
+        sys.stderr.write(f"❌ [pre-commit] Python syntax error in {p}:{exc.lineno}: {exc.msg}\n")
         sys.exit(1)
 
 luac_bin = shutil.which("luac")

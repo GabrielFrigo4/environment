@@ -127,7 +127,7 @@ def sync_file(src, dst, bootstrap=False, dry_run=False, allow_missing=True, is_e
     should_sync = has_sync_header(dst_text)
 
     if not should_sync and bootstrap:
-        if base == "AGENTS.md":
+        if base in ("AGENTS.md", "Makefile"):
             return False
         if base == ".gitattributes" and re.search(r"(git-crypt|dataset|emacs-client)", dst_text):
             return False
@@ -177,6 +177,7 @@ def sync_repo(repo_dir, template_dir, bootstrap=False, dry_run=False):
         (".editorconfig", True),
         (".gitattributes", True),
         (".gitignore", False),
+        ("Makefile", False),
     ]
     if not is_env_root:
         pairs.extend([
