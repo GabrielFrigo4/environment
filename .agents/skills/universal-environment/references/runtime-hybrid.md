@@ -10,7 +10,7 @@ Este guia documenta os runtimes Linux opcionais sob demanda a partir de uma esta
     - Atua como estação de trabalho principal (KDE sob Wayland), execução nativa de ferramentas e agentes (`agy`), ZFS (`zroot`) e terminal PTY.
     - Firewall PF com NAT configurável para a sub-rede virtual (ex.: `192.168.8.0/24`) e exportação NFSv3 opcional de `${HOME}` (`-mapall=<user>`).
 2. **Guest Linux Opcional (Debian em Bhyve):**
-    - Executa sob demanda via `vm-bhyve` em IP virtual configurado (`BHYVE_LINUX_IP` / `LINUX_HOST_IP`), com UID/GID alinhados e montagem NFS em `${HOME}` para workloads ou containers Linux.
+    - Executa sob demanda via `vm-bhyve` com IP virtual gerenciado por instância (`192.168.8.2`..`.6` padrão ou `192.168.8.10`..`.250` via `-n <nome>` em `~/.local/state/shell/vms/`), com UID/GID alinhados e montagem NFS em `${HOME}` para workloads ou containers Linux.
 
 ---
 

@@ -130,7 +130,7 @@ Conecte-se à VM e aplique os parâmetros de governança:
 
 ### Parâmetros de Rede Estática (Debian Guest):
 
-- **IP:** `<guest-ip>/24` (ex.: `192.168.8.2/24`, configurado via `BHYVE_LINUX_IP` / `LINUX_HOST_IP`)
+- **IP:** `<guest-ip>/24` (padrões `192.168.8.2`..`.6` para instâncias principais e alocação automática `192.168.8.10`..`.250` para instâncias `-n <nome>`, registradas em `~/.local/state/shell/vms/<nome>.env`)
 - **Gateway:** `192.168.8.1` (Host FreeBSD)
 - **DNS:** resolvers configurados (ex.: `1.1.1.1`, `8.8.8.8`)
 - **Hostname:** `debian`

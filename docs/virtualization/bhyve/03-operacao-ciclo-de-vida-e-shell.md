@@ -89,7 +89,7 @@ update-linux
 uplx
 ```
 
-Quando `LINUX_HOST_IP` / `BHYVE_LINUX_IP` estiver configurado, o orquestrador global `update-all` (`upall`) integra essa etapa automaticamente no FreeBSD.
+Quando há uma VM Linux ativa (resolvida via `~/.local/state/shell/vms/` ou IP padrão `192.168.8.2`), o orquestrador global `update-all` (`upall`) integra essa etapa automaticamente no FreeBSD.
 
 ---
 
