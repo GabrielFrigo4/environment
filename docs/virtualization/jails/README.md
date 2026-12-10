@@ -62,3 +62,16 @@ doas jail -c minha_jail
 doas jail -r minha_jail
 doas jail -r -f minha_jail
 ```
+
+---
+
+## 🐧 Por que Devuan + OpenRC nas Linux Jails do FreeBSD?
+
+Embora o **FreeBSD Handbook** exemplifique Linux Jails via `debootstrap` usando **Debian** e **Ubuntu**, na prática ambas as distribuições trazem atrito recorrente com o `systemd` (que não executa sobre o Linuxulator do FreeBSD, gerando falhas em `postinst`, `systemctl` e gerenciamento de serviços).
+
+Os **dois padrões ouro reais** para Linux Jails completas no FreeBSD são:
+
+- **Devuan + OpenRC** _(adotado neste projeto)_: padrão ouro para o ecossistema `glibc` / `.deb`, preservando compatibilidade binária com pacotes Debian estáveis e gerenciamento limpo de daemons via OpenRC (`rc_sys="lxc"`, `rc_provide="loopback net localmount"`, sem `systemd`).
+- **Alpine Linux + OpenRC**: padrão ouro para o ecossistema `musl` / minimalista, ideal quando o foco é pegada mínima de disco e não há dependência de binários pré-compilados contra `glibc`.
+
+A escolha entre os dois depende essencialmente do requisito de `libc` (`glibc` vs. `musl`) e do caso de uso. Para manter isolamento e estabilidade sob o Linuxulator, as montagens aplicam `devfs` com ruleset `4` (`devfsrules_jail`), `linprocfs`, `linsysfs`, `fdescfs` com `-o linrdlnk` e `tmpfs` limitado em `/dev/shm` (`mode=1777,size=512m`) e `/run` (`mode=0755,size=64m`).
