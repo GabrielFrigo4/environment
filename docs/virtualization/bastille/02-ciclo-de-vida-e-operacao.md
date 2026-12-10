@@ -10,10 +10,10 @@ O BastilleBSD suporta dois modos fundamentais de rede ao provisionar uma nova in
 
 ### 1. Modo Tradicional (IP Compartilhado / Loopback):
 
-Utiliza uma interface virtual clonada (`bastille0` em `127.0.0.1` ou `10.17.0.1`) ao criar um container com IP na rede interna:
+Utiliza uma interface virtual clonada (`bastille0` em `192.168.10.0/24`) ao criar um container com IP na rede interna:
 
 ```sh
-doas bastille create db01 15.1-RELEASE 10.17.0.10
+doas bastille create db01 <X.Y-RELEASE> 192.168.10.10
 ```
 
 ### 2. Modo VNET (Pilha de Rede Isolada Dedicada):
@@ -21,7 +21,7 @@ doas bastille create db01 15.1-RELEASE 10.17.0.10
 O modo `-V` provisiona uma interface `epair` virtual conectada à ponte do host (`bridge0`), concedendo à Jail sua própria pilha de rede e MAC address independente:
 
 ```sh
-doas bastille create -V web01 15.1-RELEASE 192.168.10.50/24 bridge0
+doas bastille create -V web01 <X.Y-RELEASE> 192.168.10.50/24 bridge0
 ```
 
 ---

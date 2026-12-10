@@ -30,7 +30,7 @@ flowchart TD
 
 Em estações de trabalho de 16 GB rodando simultaneamente ZFS, ambiente gráfico moderno e máquinas virtuais, o dimensionamento cego de memória é a principal causa de travamentos e lentidão.
 
-O ecossistema implementa o **Algoritmo de Proporção de 16 Partes** através da receita [`Setup/freebsd/desktop/system/zfs-arc.sh`](../../Setup/freebsd/desktop/system/zfs-arc.sh):
+O ecossistema implementa o **Algoritmo de Proporção em 8 Partes** através da receita [`Setup/freebsd/desktop/system/zfs-arc.sh`](../../Setup/freebsd/desktop/system/zfs-arc.sh):
 
 $$\text{Memória Total} = \frac{3}{8}\text{ (ARC Cache)} + \frac{4}{8}\text{ (Host Desktop + GPU)} + \frac{1}{8}\text{ (Bhyve VM)}$$
 

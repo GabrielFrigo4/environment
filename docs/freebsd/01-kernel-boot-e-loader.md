@@ -9,14 +9,14 @@
 O ciclo de inicialização do FreeBSD difere fundamentalmente do ecossistema Linux tradicional. Em vez de depender de imagens `initramfs`/`initrd` complexas montadas dinamicamente, o FreeBSD opera sob uma arquitetura determinística de dois estágios principais de configuração:
 
 1. **Estágio Pré-Kernel (`/boot/loader.conf`):** Processado pelo bootloader UEFI (`loader.efi`) antes da carga do kernel na memória física. Configura drivers residentes desde o início (ZFS, PF, controladores de disco/rede) e flags pré-carga para a GPU Intel DRM e interface Realtek (`hosts/vostro3520-freebsd.sh`).
-2. **Estágio Pós-Kernel (`/etc/sysctl.conf` e `/etc/rc.conf`):** Processado pelo `init(8)` durante a inicialização multiusuário, aplicando o limite dinâmico de ARC do ZFS (`4/16` da RAM via `zfs-arc.sh`), parâmetros de segurança, rede (`net-auto-switch`), áudio e daemons.
+2. **Estágio Pós-Kernel (`/etc/sysctl.conf` e `/etc/rc.conf`):** Processado pelo `init(8)` durante a inicialização multiusuário, aplicando o limite dinâmico de ARC do ZFS (`3/8` da RAM via `zfs-arc.sh`), parâmetros de segurança, rede (`net-auto-switch`), áudio e daemons.
 
 ```mermaid
 flowchart LR
     UEFI["1. UEFI BIOS"] --> LOADER["2. loader.efi"]
     LOADER --> CONF["3. /boot/loader.conf<br/>• ZFS, PF, Realtek NIC<br/>• Intel DRM & HuC Flags"]
     CONF --> KERN["4. Kernel FreeBSD (/boot/kernel)"]
-    KERN --> SYSCTL["5. /etc/sysctl.conf<br/>• ZFS ARC Limit (4/16)<br/>• Coredump, Áudio, Rede"]
+    KERN --> SYSCTL["5. /etc/sysctl.conf<br/>• ZFS ARC Limit (3/8)<br/>• Coredump, Áudio, Rede"]
     SYSCTL --> RC["6. /etc/rc.conf & Daemons"]
 ```
 
@@ -59,7 +59,7 @@ compat.linuxkpi.i915_enable_guc="2"
 
 ## 🎛️ Parâmetros em Tempo de Voo: `/etc/sysctl.conf`
 
-O arquivo `/etc/sysctl.conf` aplica ajustes dinâmicos ao kernel após a inicialização: teto de cache ARC do ZFS (`zfs-arc.sh`, `4/16` da RAM física), desativação de gravação de core dumps (`freebsd/common/system/sysctl.sh`), restrição de visibilidade entre usuários (`security.bsd.see_other_uids=0`) e roteamento específico de áudio no perfil de hardware [`hosts/vostro3520-freebsd.sh`](../../Setup/hosts/vostro3520-freebsd.sh).
+O arquivo `/etc/sysctl.conf` aplica ajustes dinâmicos ao kernel após a inicialização: teto de cache ARC do ZFS (`zfs-arc.sh`, `3/8` da RAM física), desativação de gravação de core dumps (`freebsd/common/system/sysctl.sh`), restrição de visibilidade entre usuários (`security.bsd.see_other_uids=0`) e roteamento específico de áudio no perfil de hardware [`hosts/vostro3520-freebsd.sh`](../../Setup/hosts/vostro3520-freebsd.sh).
 
 ### Conteúdo Canônico Consolidado
 
@@ -79,7 +79,7 @@ security.bsd.see_other_uids=0
 ### Explicação dos Parâmetros de Sysctl:
 
 - **`kern.coredump=0`:** Impede que falhas de segmentação gravem arquivos de dump de gigabytes no ZFS, poupando I/O de disco e espaço de armazenamento.
-- **`vfs.zfs.arc.max` e `vfs.zfs.arc.min`:** Impõem o teto de `4/16` (máximo 4 GB em host de 16 GB) e piso de 1 GB ao ARC cache em tempo de execução via `zfs-arc.sh`, evitando pressão excessiva de memória sobre Wayland e VMs.
+- **`vfs.zfs.arc.max` e `vfs.zfs.arc.min`:** Impõem o teto de `3/8` (6 GB em host de 16 GB) e piso de 1 GB ao ARC cache em tempo de execução via `zfs-arc.sh`, evitando pressão excessiva de memória sobre Wayland e VMs.
 - **`hw.snd.default_unit=1` e ajustes `dev.pcm.2`:** Aplicados pelo perfil opt-in [`hosts/vostro3520-freebsd.sh`](../../Setup/hosts/vostro3520-freebsd.sh) para selecionar a saída de áudio analógica padrão no Dell Vostro 3520 e silenciar canais não utilizados do codec HDMI (`pcm2`).
 - **`security.bsd.see_other_uids=0`:** Garante a privacidade de processos em execução entre diferentes usuários do sistema.
 

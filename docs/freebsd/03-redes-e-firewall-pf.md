@@ -15,7 +15,7 @@ flowchart LR
     PF["🛡️ Packet Filter (/etc/pf.conf)<br/>• NAT Masquerading<br/>• Bloqueio Ingress / Keep State"]
     BR["Ponte Interna: bridge0<br/>(192.168.8.1/24)"]
     VM["🖥️ Bhyve Debian VM<br/>tap0 (&lt;guest-ip&gt;)"]
-    JL["🏰 Bastille / Jails<br/>epair0b (10.0.0.0/24)"]
+    JL["🏰 Bastille / Jails<br/>bastille0 (192.168.10.0/24)"]
 
     WAN <--> EXT
     EXT <--> PF

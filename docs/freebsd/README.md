@@ -10,7 +10,7 @@ O **FreeBSD 15+** opera como a **espinha dorsal soberana** do ambiente de desenv
 
 Em vez de depender de distribuições Linux monolíticas como desktop primário, o ecossistema adota o FreeBSD para:
 
-1. **Controle Absoluto de Recursos:** Governança determinística de memória física dividida matematicamente pela regra de 16 partes entre o cache ARC do ZFS (`4/16`), o host gráfico (`10/16`) e o runtime virtual Bhyve (`2/16`).
+1. **Controle Absoluto de Recursos:** Governança determinística de memória física dividida matematicamente pela regra de 8 partes entre o cache ARC do ZFS (`3/8`), o host gráfico (`4/8`) e o runtime virtual Bhyve (`1/8`).
 2. **Imunidade de Dados (ZFS Nativo):** Proteção integral contra corrupção silenciosa de dados (_bit rot_), compressão transparente ZSTD e snapshots atômicos de todo o sistema.
 3. **Isolamento em Camadas:** O host atua como base para virtualização Tipo-2 (Bhyve) e containers nativos de sistema (Jails e BastilleBSD), mantendo ferramentas invasivas isoladas de processos críticos.
 
@@ -36,14 +36,14 @@ flowchart TD
 
 ## 📚 Índice da Seção
 
-| Arquivo                                                                      | Título                             | Foco Operacional                                                                                    |
-| :--------------------------------------------------------------------------- | :--------------------------------- | :-------------------------------------------------------------------------------------------------- |
-| **[`01-kernel-boot-e-loader.md`](01-kernel-boot-e-loader.md)**               | Inicialização, Loader & Kernel     | `/boot/loader.conf`, inicialização modular de drivers e parâmetros em `/etc/sysctl.conf`.           |
-| **[`02-zfs-storage-e-arc.md`](02-zfs-storage-e-arc.md)**                     | Storage ZFS & Governança ARC       | Estrutura de datasets, particionamento de memória (`4/16` ARC), snapshots periódicos e integridade. |
-| **[`03-redes-e-firewall-pf.md`](03-redes-e-firewall-pf.md)**                 | Redes Físicas, NAT & Firewall PF   | Interfaces Wi-Fi/Ethernet, pontes virtuais, NAT e regras restritivas do Packet Filter.              |
-| **[`04-graficos-drm-e-wayland.md`](04-graficos-drm-e-wayland.md)**           | Gráficos DRM & KDE Wayland         | Intel 12ª Geração (Iris Xe), mitigação de congelamentos por PSR/FBC e Plasma 6.                     |
-| **[`05-consoles-e-display-managers.md`](05-consoles-e-display-managers.md)** | Consoles Virtuais, TTYs & Ly DM    | Formatação simétrica em 5 colunas do `/etc/ttys`, Ly TUI Display Manager e fontes Spleen.           |
-| **[`06-dispositivos-e-audio.md`](06-dispositivos-e-audio.md)**               | Áudio USB, Microfone & Periféricos | Roteamento de áudio USB (`hw.snd`), captura via RTP, serviço `webcamd` e devfs rulesets.            |
+| Arquivo                                                                      | Título                             | Foco Operacional                                                                                   |
+| :--------------------------------------------------------------------------- | :--------------------------------- | :------------------------------------------------------------------------------------------------- |
+| **[`01-kernel-boot-e-loader.md`](01-kernel-boot-e-loader.md)**               | Inicialização, Loader & Kernel     | `/boot/loader.conf`, inicialização modular de drivers e parâmetros em `/etc/sysctl.conf`.          |
+| **[`02-zfs-storage-e-arc.md`](02-zfs-storage-e-arc.md)**                     | Storage ZFS & Governança ARC       | Estrutura de datasets, particionamento de memória (`3/8` ARC), snapshots periódicos e integridade. |
+| **[`03-redes-e-firewall-pf.md`](03-redes-e-firewall-pf.md)**                 | Redes Físicas, NAT & Firewall PF   | Interfaces Wi-Fi/Ethernet, pontes virtuais, NAT e regras restritivas do Packet Filter.             |
+| **[`04-graficos-drm-e-wayland.md`](04-graficos-drm-e-wayland.md)**           | Gráficos DRM & KDE Wayland         | Intel 12ª Geração (Iris Xe), mitigação de congelamentos por PSR/FBC e Plasma 6.                    |
+| **[`05-consoles-e-display-managers.md`](05-consoles-e-display-managers.md)** | Consoles Virtuais, TTYs & Ly DM    | Formatação simétrica em 5 colunas do `/etc/ttys`, Ly TUI Display Manager e fontes Spleen.          |
+| **[`06-dispositivos-e-audio.md`](06-dispositivos-e-audio.md)**               | Áudio USB, Microfone & Periféricos | Roteamento de áudio USB (`hw.snd`), captura via RTP, serviço `webcamd` e devfs rulesets.           |
 
 ---
 

@@ -103,7 +103,7 @@ Se o despacho de comandos via `lx` ou `agy-lx` não responder:
     ```
 2. **A interface de rede da bridge responde a ping?**
     ```sh
-    ping -c 2 "${BHYVE_LINUX_IP:-${LINUX_HOST_IP}}"
+    ping -c 2 "${BHYVE_LINUX_IP:-${LINUX_HOST_IP:-192.168.8.2}}"
     ```
 3. **O servidor NFS do FreeBSD está anunciando os diretórios?**
     ```sh
@@ -111,5 +111,5 @@ Se o despacho de comandos via `lx` ou `agy-lx` não responder:
     ```
 4. **O diretório compartilhado está montado no guest?**
     ```sh
-    ssh "${USER}@${BHYVE_LINUX_IP:-${LINUX_HOST_IP}}" "df -h | grep '${HOME}'"
+    ssh "${USER}@${BHYVE_LINUX_IP:-${LINUX_HOST_IP:-192.168.8.2}}" "df -h | grep '${HOME}'"
     ```

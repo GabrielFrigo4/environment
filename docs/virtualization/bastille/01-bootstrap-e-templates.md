@@ -45,7 +45,7 @@ doas sysrc bastille_enable="YES"
 Antes de criar qualquer container, o Bastille faz o _bootstrap_ da release oficial do FreeBSD em um dataset ZFS imutável e lista as bases disponíveis no host:
 
 ```sh
-doas bastille bootstrap 15.1-RELEASE update
+doas bastille bootstrap <X.Y-RELEASE> update
 doas bastille list release
 ```
 
