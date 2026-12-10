@@ -109,7 +109,7 @@ Sequência de criação do dataset ZFS, extração da base FreeBSD, configuraç�
 
 ```sh
 doas zfs create -o mountpoint=/usr/jails/web01 zroot/jails/web01
-doas fetch -o /tmp/base.txz https://download.freebsd.org/releases/amd64/15.1-RELEASE/base.txz
+doas fetch -o /tmp/base.txz https://download.freebsd.org/releases/amd64/<X.Y-RELEASE>/base.txz
 doas tar -xf /tmp/base.txz -C /usr/jails/web01
 echo "nameserver 1.1.1.1" | doas tee /usr/jails/web01/etc/resolv.conf
 doas jail -c web01

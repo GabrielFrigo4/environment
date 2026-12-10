@@ -18,7 +18,7 @@ No Universal Environment, o Bastille opera como a ferramenta ideal para:
 flowchart TD
     HOST["💻 Host FreeBSD Bare-Metal"]
     ZFS["🗄️ ZFS Storage: zroot/bastille"]
-    BASE["📦 Releases Base (15.1-RELEASE, 16-CURRENT)"]
+    BASE["📦 Releases Base (<X.Y-RELEASE>, CURRENT)"]
     TEMPLATES["📝 Bastillefiles (Automação de Templates)"]
 
     ZFS --> BASE
