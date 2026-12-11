@@ -343,8 +343,10 @@ audit:
 	echo "🔍 [6/6] Auditando Template..."
 	PYTHONPYCACHEPREFIX="$${PYTHONPYCACHEPREFIX:-$$HOME/.cache/pycache}" PYTHONDONTWRITEBYTECODE=1 python3 Template/.scripts/audit/all.py
 	echo "🔍 [Trava] Verificando ausência de __pycache__ e *.pyc na árvore..."
-	if [ -n "$$(find . -type d -name "__pycache__" -not -path "*/.git/*")" ] || [ -n "$$(find . -type f -name "*.pyc" -not -path "*/.git/*")" ]; then \
-		echo "❌ Erro: Arquivos __pycache__ ou *.pyc encontrados no repositório!"; \
+	_py_junk="$$(find . -not -path "*/.git/*" \( -type d -name "__pycache__" -o -type f -name "*.py[cod]" \))"; \
+	if [ -n "$$_py_junk" ]; then \
+		echo "❌ Erro: Arquivos __pycache__ ou *.py[cod] encontrados no repositório!"; \
+		printf '%s\n' "$$_py_junk"; \
 		exit 1; \
 	fi
 	echo "🎉 Todas as auditorias estáticas foram aprovadas com sucesso!"
