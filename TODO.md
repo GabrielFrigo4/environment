@@ -20,9 +20,8 @@
 
 ---
 
-## 🛡️ Atributos e Conquistas Centrais
+## 🛡️ Atributos Entregues
 
-- **Zero Pendências:** 100% dos épicos (Otimização do Shell, Lapidação do Profile, Invariante Out-of-the-Box, AI Skills, Paridade Windows Tripartite, Modularização de Scripts, Virtualização Híbrida Bhyve, Portal Canônico de Docs, Refatoração do Setup e GNU Emacs Sensorial) foram integralmente concluídos e verificados.
 - **Suíte LibreOffice Completa e Integração Adaptativa GTK3 (`office.sh`):** Provisão declarativa de todos os 6 aplicativos oficiais (`Writer`, `Calc`, `Impress`, `Draw`, `Math`, `Base`) juntamente com `libreoffice-gtk3` e `libreoffice-gtk4`, habilitando o lançador genérico oficial (`libreoffice-startcenter.desktop` com `NoDisplay=false`). Injeção de `SAL_USE_VCLPLUGIN=gtk3` nos `.desktop` locais sem fixar `GTK_THEME`, remoção de `~/.config/environment.d/gtk-dark.conf` e variáveis estáticas no `systemctl --user`, propagação de `SAL_USE_VCLPLUGIN=gtk3` via D-Bus/systemd e, no Flatpak, `--unset-env=GTK_THEME` com instalação dos runtimes `org.gtk.Gtk3theme.adw-gtk3` e `adw-gtk3-dark`.
 - **Padronização de Editores e Lançador Adaptativo do Emacs (`common/editors/install.sh`):** Preservação de lançadores (`emacs.desktop` / `emacsclient.desktop`) gerenciados pelo **Profile**, provendo fallback adaptativo em `emacs.desktop` apontando para `emacs-client` / `emacsclient --create-frame --alternate-editor="" %F` sem forçar `GTK_THEME`, ocultando entradas secundárias redundantes (`emacsclient.desktop`, `emacs-mail.desktop`, `emacsclient-mail.desktop`) via `NoDisplay=true` quando ausentes.
 - **Dimensionamento Dinâmico de Memória Proporcional em 8 Partes:** Cálculo automático baseado na memória física real (`hw.realmem || hw.physmem`) em `zfs-arc.sh` e `bhyve.sh`: alocação de `3/8` para o ZFS ARC (6 GB em host de 16 GB, piso 1 GB), `1/8` para máquinas virtuais Bhyve (2 GB em host de 16 GB, piso 1 GB) e preservação de `4/8` (50%) para o host gráfico e subsistema DRM.
@@ -48,7 +47,8 @@
 ## 📌 Backlog & Próximas Evoluções
 
 - [ ] **Revisão e estabilização ponta a ponta de VMs e Containers (`Shell` / `Setup`):** Testar, auditar e estabilizar todos os comandos de máquinas virtuais (`lx`, `fb`, `ob`, `nb`, `il`) e containers (`lxc`, `fbc`, `ilc`, `obc`, `nbc`) em todos os hipervisores e distribuições suportadas, garantindo paridade completa de ciclo de vida (`create`, `start`, `stop`, `destroy`, `status`, `console`, `exec`).
-- [ ] **Padronização e formatação unificada de todos os `TODO.md` do ecossistema:** Revisar e alinhar estrutura, status, tabelas e formatação de todos os arquivos `TODO.md` dentro de `Environment` (raiz, `Setup`, `Shell`, `Profile`, `Vault`, suíte `Editor/*` e `Template/TODO.md`).
+- [x] **Padronização e formatação unificada de todos os `TODO.md` do `Environment`:** Estrutura, status, tabelas e cabeçalhos alinhados em todos os 10 repositórios do hub `Environment` (incluindo `Template/TODO.md` e `Vault/TODO.md`).
+- [ ] **Expansão da padronização de `TODO.md`, `Makefile` e CI/CD para o restante do `Workspace`:** Aplicar o padrão ouro nos hubs `Foundation`, `Personal`, `Research`, `Training` e `Venture`.
 
 ---
 

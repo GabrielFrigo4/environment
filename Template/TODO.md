@@ -1,34 +1,34 @@
 # 🗺️ Roadmap & Status — {{PROJECT_NAME}}
 
-> **Status:** 🟢 **100% Operacional & Estável — Zero Pendências Ativas**
-> Arquétipo canônico para novos repositórios do ecossistema, dotado de automação de scaffolding `init.sh`, auditoria estática `.scripts/audit/`, biblioteca semântica de terminal `.scripts/ui.sh` e ganchos Git rigorosos.
+> **Status:** 🟡 **Em Desenvolvimento — Estrutura Base Pronta**
+> {{PROJECT_DESCRIPTION}}
 
 ---
 
 ## 📊 Matriz de Maturidade
 
-| Área                     |   Status    | Cobertura / Estado                                                    |
-| :----------------------- | :---------: | :-------------------------------------------------------------------- |
-| **Scaffolding CLI**      | 🟢 Estável  | `init.sh` automatiza substituição de tokens, git e ganchos            |
-| **Auditoria Canônica**   | 🟢 Estável  | Suíte `.scripts/audit/` completa (sintaxe, banners, links, monólitos) |
-| **Emissão Visual TUI**   | 🟢 Estável  | Biblioteca semântica `.scripts/ui.sh` (`_ui_*`) integrada             |
-| **Orquestrador Central** | 🟢 Estável  | `Makefile` POSIX com alvos `help`, `check`, `test`, `ci` e `audit`    |
-| **Ganchos Git**          | 🟢 Estável  | Pre-commit e commit-msg canônicos configurados em `.githooks/`        |
-| **Governança & Padrões** | 🟢 Estável  | `PRINCIPLES.md` e `AGENTS.md` canônicos sincronizados                 |
-| **Quality Gates**        | 🟢 Aprovado | Linters de monólitos, sintaxe POSIX e réguas 100% aprovados           |
+| Área                     |     Status     | Cobertura / Estado                                                  |
+| :----------------------- | :------------: | :------------------------------------------------------------------ |
+| **Arquitetura Base**     |   🟢 Estável   | Estrutura de diretórios, `Makefile` POSIX e governança configurados |
+| **Emissão Visual TUI**   |   🟢 Estável   | Biblioteca semântica `.scripts/ui.sh` (`_ui_*`) integrada           |
+| **Ganchos & Qualidade**  |   🟢 Estável   | Ganchos `.githooks/` e pipeline de CI/CD (`ci.yml`) ativos          |
+| **Testes Automatizados** | 🟡 Em Evolução | Cobertura inicial via `make test` e `make ci`                       |
+| **Documentação**         | 🟡 Em Evolução | `README.md`, `PRINCIPLES.md`, `CONTRIBUTING.md` e `AGENTS.md`       |
 
 ---
 
 ## 🛡️ Atributos Entregues
 
-- **Zero Pendências:** Arquétipo pronto para instanciação instantânea "out-of-the-box".
-- **Sincronização:** Total aderência aos 22 Princípios de Engenharia UNIX do Universal Environment.
+- **Governança & Padrões:** Repositório inicializado a partir do arquétipo canônico com `.githooks/`, `.scripts/ui.sh`, `.scripts/actions.py` e CI/CD sincronizados.
 
 ---
 
-## 📌 Backlog & Próximos Passos
+## 📌 Backlog & Próximas Evoluções
+
+- [ ] **Definir escopo e módulos principais:** Preencher a matriz de maturidade e documentar a arquitetura em `README.md`.
+- [ ] **Ampliar cobertura de testes (`make test`):** Adicionar testes unitários e de integração específicos do projeto.
 
 ---
 
 > [!TIP]
-> Para detalhes sobre a arquitetura e convenções de engenharia, consulte o [PRINCIPLES.md](PRINCIPLES.md).
+> Para detalhes sobre a arquitetura e convenções de engenharia, consulte o [PRINCIPLES.md](PRINCIPLES.md) e o [README.md](README.md).
