@@ -17,7 +17,7 @@ flowchart TD
     RAM["Memória RAM Total (16 GB)"]
     ARC["1. ZFS ARC Cache (3/8 = 6 GB)<br/>• Cache em RAM de leitura ultra-rápida<br/>• Limite dinâmico via arc.max (piso 1 GB)"]
     HOST["2. Host Desktop + GPU DRM (4/8 = 8 GB)<br/>• KDE Plasma 6 Wayland<br/>• Browsers, Editores, Daemons"]
-    VM["3. Bhyve VM Guest (1/8 = 2 GB)<br/>• Debian 13 Headless<br/>• Google Antigravity & Podman"]
+    VM["3. Bhyve VM Guest (1/8 = 2 GB)<br/>• Debian Headless<br/>• Google Antigravity & Podman"]
 
     RAM --> ARC
     RAM --> HOST

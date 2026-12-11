@@ -6,7 +6,7 @@
 
 ## 🧭 Visão Geral & Filosofia do Host
 
-O **FreeBSD 15+** opera como a **espinha dorsal soberana** do ambiente de desenvolvimento. Ele roda diretamente sobre o hardware bare-metal, provendo estabilidade de nível corporativo, resiliência de dados via OpenZFS e segurança avançada de rede através do Packet Filter (PF).
+O **FreeBSD** opera como a **espinha dorsal soberana** do ambiente de desenvolvimento. Ele roda diretamente sobre o hardware bare-metal, provendo estabilidade de nível corporativo, resiliência de dados via OpenZFS e segurança avançada de rede através do Packet Filter (PF).
 
 Em vez de depender de distribuições Linux monolíticas como desktop primário, o ecossistema adota o FreeBSD para:
 

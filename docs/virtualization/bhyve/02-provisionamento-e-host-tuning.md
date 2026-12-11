@@ -1,6 +1,6 @@
 # ⚙️ Provisionamento do Host FreeBSD e Instalação da VM Debian
 
-> Guia passo a passo para calibração do kernel FreeBSD, roteamento PF com NAT, provisionamento do hipervisor Bhyve e configuração do Debian 13 guest.
+> Guia passo a passo para calibração do kernel FreeBSD, roteamento PF com NAT, provisionamento do hipervisor Bhyve e configuração do Debian guest.
 
 ---
 

@@ -47,7 +47,7 @@ Em estações FreeBSD com processadores Intel Core de 12ª geração e desktop W
 
 ### 2. A Anatomia do `GPU HANG` em Cascata (`preemption time out` no Motor `rcs0`)
 
-Mesmo quando `psr=0`, `fbc=0` e `dc=0` estão ativos, a submissão via GuC (`compat.linuxkpi.i915_enable_guc: 1` ou `3`) induz instabilidades na camada LinuxKPI sob pressão de RAM no FreeBSD 15.1:
+Mesmo quando `psr=0`, `fbc=0` e `dc=0` estão ativos, a submissão via GuC (`compat.linuxkpi.i915_enable_guc: 1` ou `3`) induz instabilidades na camada LinuxKPI sob pressão de RAM no FreeBSD:
 
 ```text
 drmn0: [drm] GPU HANG: ecode 12:1:85dfbfff, in Renderer [104348]
@@ -82,7 +82,7 @@ compat.linuxkpi.i915_enable_guc="2"
 - **`i915_enable_psr="0"` e `i915_enable_psr2_sel_fetch="0"`:** Desativam completamente o _Panel Self Refresh_ e a busca seletiva do _PSR2_. O painel interno opera com taxa de atualização constante, eliminando o lag do cursor do mouse e a perda de sinal.
 - **`i915_enable_fbc="0"`:** Desativa a compressão do framebuffer (_Framebuffer Compression_), prevenindo falhas de memória gráfica e artefatos de renderização sob o Plasma 6.
 - **`i915_enable_dc="0"`:** Desativa os estados de dormência profunda da GPU (_Display C-states: DC5/DC6_).
-- **`i915_enable_guc="2"`:** Habilita o microcódigo **HuC** (`2`: autenticação de workloads de mídia VA-API e decodificação acelerada) com submissão de tarefas via CPU mantida estável, eliminando instabilidades e panes de preempção da camada LinuxKPI sob pressão de RAM no FreeBSD 15.1.
+- **`i915_enable_guc="2"`:** Habilita o microcódigo **HuC** (`2`: autenticação de workloads de mídia VA-API e decodificação acelerada) com submissão de tarefas via CPU mantida estável, eliminando instabilidades e panes de preempção da camada LinuxKPI sob pressão de RAM no FreeBSD.
 
 > [!TIP]
 > **Prevenção complementar no Firefox:** Para evitar que elementos `<canvas>` 2D mal otimizados em páginas web sobrecarreguem o processo `CanvasRenderer` na fila `rcs0`, defina `gfx.canvas.accelerated = false` no `about:config` (sem impacto em WebGL ou decodificação de vídeo VA-API).
