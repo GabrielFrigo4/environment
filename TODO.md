@@ -1,6 +1,6 @@
 # 🗺️ Roadmap & Status — Universal Environment
 
-> **Status:** 🟢 **100% Operacional & Estável — Zero Pendências Ativas**
+> **Status:** 🟢 **100% Operacional & Estável — Backlog Planejado (2 itens)**
 > O orquestrador central do Quarteto de Produtividade atingiu maturidade arquitetural plena. Todos os 10 grandes épicos do ecossistema e as rodadas finais de polimento gráfico, suítes modulares de escritório, dimensionamento dinâmico de memória e suporte multi-OS ampliado foram integralmente entregues, testados e auditados em Linux, FreeBSD, OpenBSD, NetBSD, macOS e Windows.
 
 ---
@@ -47,7 +47,8 @@
 
 ## 📌 Backlog & Próximas Evoluções
 
-- **Nenhuma pendência ativa:** Todas as evoluções planejadas para o orquestrador central estão implementadas e verificadas.
+- [ ] **Revisão e estabilização ponta a ponta de VMs e Containers (`Shell` / `Setup`):** Testar, auditar e estabilizar todos os comandos de máquinas virtuais (`lx`, `fb`, `ob`, `nb`, `il`) e containers (`lxc`, `fbc`, `ilc`, `obc`, `nbc`) em todos os hipervisores e distribuições suportadas, garantindo paridade completa de ciclo de vida (`create`, `start`, `stop`, `destroy`, `status`, `console`, `exec`).
+- [ ] **Padronização e formatação unificada de todos os `TODO.md` do ecossistema:** Revisar e alinhar estrutura, status, tabelas e formatação de todos os arquivos `TODO.md` dentro de `Environment` (raiz, `Setup`, `Shell`, `Profile`, `Vault`, suíte `Editor/*` e `Template/TODO.md`).
 
 ---
 

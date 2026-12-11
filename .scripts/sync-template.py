@@ -175,6 +175,7 @@ def sync_repo(repo_dir, template_dir, bootstrap=False, dry_run=False):
         (".githooks/commit-msg", True),
         (".github/workflows/ci.yml", True),
         (".scripts/actions.py", True),
+        (".scripts/ui.sh", True),
         (".editorconfig", True),
         (".gitattributes", True),
         (".gitignore", False),
@@ -236,6 +237,7 @@ def sync_repo(repo_dir, template_dir, bootstrap=False, dry_run=False):
         for rel in (".editorconfig", ".gitattributes", ".prettierrc", ".github/workflows/ci.yml", "LICENSE"):
             safe_chmod(os.path.join(repo_dir, rel), cfg_mode)
         safe_chmod(os.path.join(repo_dir, ".scripts", "actions.py"), hook_mode)
+        safe_chmod(os.path.join(repo_dir, ".scripts", "ui.sh"), hook_mode)
         subprocess.run(
             ["git", "-C", repo_dir, "config", "core.hooksPath", ".githooks"],
             stdout=subprocess.DEVNULL,
