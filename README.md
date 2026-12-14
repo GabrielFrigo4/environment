@@ -202,3 +202,9 @@ Environment/
 - 📜 **[PRINCIPLES.md](PRINCIPLES.md)**: Os 22 Princípios de Engenharia e Clean Code do ecossistema.
 - 🤝 **[CONTRIBUTING.md](CONTRIBUTING.md)**: Guia de contribuição, configuração de ganchos Git e quality gates.
 - 🤖 **[AGENTS.md](AGENTS.md)**: Guia de contexto para agentes de IA (Antigravity, Claude, GPT).
+
+---
+
+## 🌐 Plataformas Suportadas (Out-of-the-Box)
+
+- **7 SOs Cidadãos de Primeira Classe:** `Linux`, `FreeBSD`, `Windows`, `macOS`, `OpenBSD`, `NetBSD` e `illumos` — projetado para operar _out-of-the-box_ imediatamente após `git clone`.

@@ -15,7 +15,7 @@ O **{{PROJECT_NAME}}** é projetado sob os 22 princípios soberanos de engenhari
 ### 🌟 Destaques de Arquitetura
 
 - **Simplicidade Inerente:** Zero dependências desnecessárias; foco em código autoexplicativo e manutenível.
-- **Autonomia & Soberania:** O repositório é completamente autocontido e desacoplado.
+- **Multi-SO por Padrão (7 Plataformas):** Nasce compatível _out-of-the-box_ com `Linux`, `FreeBSD`, `Windows`, `macOS`, `OpenBSD`, `NetBSD` e `illumos` (salvo especialização explícita).
 - **Quality Gates Nativos:** Ganchos de pré-commit e validação semântica em POSIX `sh` puro.
 - **Orquestração Padronizada:** Interface unificada e previsível através de `Makefile` POSIX silencioso.
 
@@ -26,7 +26,7 @@ O **{{PROJECT_NAME}}** é projetado sob os 22 princípios soberanos de engenhari
 ### Pré-requisitos
 
 - Compilador ou runtime compatível com a stack do projeto.
-- Shell compatível com POSIX (`sh`, `dash`, `bash`, `zsh`).
+- Shell compatível com a matriz suportada (`zsh`, `bash`, FreeBSD `sh`, OpenBSD `ksh`).
 - Git (versão $\ge 2.20$).
 - [Prettier](https://prettier.io/) (opcional, para formatação de Markdown e configs).
 

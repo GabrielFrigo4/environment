@@ -14,7 +14,7 @@ Este guia define os modelos de governança, o isolamento entre bancada e produç
 
 ## 🏛️ Bancada de Desenvolvimento vs. Runtimes de Produção
 
-O repositório `Environment` (`~/Documents/Environment`) funciona **estritamente como bancada de desenvolvimento e orquestração**:
+O repositório `Environment` (`$WORKSPACE_DIR/Environment`, resolvido dinamicamente a partir do hub de desenvolvimento ativo) funciona **estritamente como bancada de desenvolvimento e orquestração**:
 
 1. **Isolamento de Produção:** Nenhum script ou configuração deste diretório deve ser consumido diretamente pelo sistema operacional.
 2. **Vedação de Symlinks para o Hub:** É proibido criar links simbólicos a partir de configurações do sistema apontando para o interior do repositório hub.

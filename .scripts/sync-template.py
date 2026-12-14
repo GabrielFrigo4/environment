@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 
-PRUNE_DIRS = {"OSS", "Open Source", "usr", "elpaca", "node_modules", ".venv", "var", "tmp"}
+PRUNE_DIRS = {"usr", "elpaca", "node_modules", ".venv", "var", "tmp"}
 
 HASH_START_RE = re.compile(r"^#\s*template:sync:local:start(?:\s+([A-Za-z0-9._-]+))?\s*$")
 HASH_END_RE = re.compile(r"^#\s*template:sync:local:end(?:\s+[A-Za-z0-9._-]+)?\s*$")

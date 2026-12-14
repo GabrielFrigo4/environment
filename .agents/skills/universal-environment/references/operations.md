@@ -33,8 +33,8 @@ git commit -m "update submodules to latest upstream"
 Inicialização do ambiente de desenvolvimento em novo host:
 
 ```sh
-git clone --recurse-submodules "https://github.com/GabrielFrigo4/environment" "${HOME}/Documents/Environment"
-cd "${HOME}/Documents/Environment"
+git clone --recurse-submodules "https://github.com/GabrielFrigo4/environment" "${WORKSPACE_DIR:-${HOME}/Workspace}/Environment"
+cd "${WORKSPACE_DIR:-${HOME}/Workspace}/Environment"
 make clone
 make install
 ```

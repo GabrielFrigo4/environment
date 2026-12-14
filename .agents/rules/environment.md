@@ -4,7 +4,7 @@ Essas diretrizes são de aplicação obrigatória para qualquer modificação ou
 
 ## 1. Papel do Environment: Hub Orquestrador e Bancada de Desenvolvimento
 
-- O Environment (`~/Documents/Environment`) é um repositório de **bancada de desenvolvimento, orquestração e documentação**, NÃO um ambiente de runtime de produção.
+- O Environment (`$WORKSPACE_DIR/Environment`, resolvido dinamicamente via hub de desenvolvimento ativo) é um repositório de **bancada de desenvolvimento, orquestração e documentação**, NÃO um ambiente de runtime de produção.
 - Absolutamente **NADA** residente no repositório do Environment deve ser usado ou apontado diretamente por symlinks no sistema hospedeiro.
 - Os 7 repositórios públicos (`Setup`, `Shell`, `Profile`, `Editor/Emacs`, `Editor/Helix`, `Editor/NeoVim`, `Editor/Vim`) são **Git Submodules** — opere neles individualmente ao desenvolver.
 - O `Vault` é um **clone privado** ignorado pelo `.gitignore` — NUNCA o adicione como submodule ou rastreie seu conteúdo.
