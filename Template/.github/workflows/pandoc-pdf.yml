@@ -73,7 +73,7 @@ jobs:
                       latexmk
                   pip install weasyprint
                   export PUPPETEER_CACHE_DIR="/tmp/puppeteer-cache"
-                  npm install -g --allow-scripts=puppeteer mermaid-filter
+                  npm install -g @mermaid-js/mermaid-cli
                   npx @puppeteer/browsers install chrome --path /tmp/chrome-bin || true
 
             - name: Compile Pandoc Documents Into dist/
