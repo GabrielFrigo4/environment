@@ -16,7 +16,7 @@ O **{{PROJECT_NAME}}** é projetado sob os 22 princípios soberanos de engenhari
 
 - **Simplicidade Inerente:** Zero dependências desnecessárias; foco em código autoexplicativo e manutenível.
 - **Multi-SO por Padrão (7 Plataformas):** Nasce compatível _out-of-the-box_ com `Linux`, `FreeBSD`, `Windows`, `macOS`, `OpenBSD`, `NetBSD` e `illumos` (salvo especialização explícita).
-- **Quality Gates Nativos:** Ganchos de pré-commit e validação semântica em POSIX `sh` puro.
+- **Quality Gates Nativos:** Ganchos de pré-commit POSIX `sh` e suíte de auditoria estática em Python 3 stdlib (`.scripts/audit/`).
 - **Orquestração Padronizada:** Interface unificada e previsível através de `Makefile` POSIX silencioso.
 
 ---
@@ -27,7 +27,7 @@ O **{{PROJECT_NAME}}** é projetado sob os 22 princípios soberanos de engenhari
 
 - Compilador ou runtime compatível com a stack do projeto.
 - Shell compatível com a matriz suportada (`zsh`, `bash`, FreeBSD `sh`, OpenBSD `ksh`).
-- Git (versão $\ge 2.20$).
+- Git (versão moderna).
 - [Prettier](https://prettier.io/) (opcional, para formatação de Markdown e configs).
 
 ### Primeiros Passos
@@ -66,20 +66,26 @@ O projeto adota a interface de comando padronizada do ecossistema:
 
 ```text
 .
-├── .agents/                    # Governança local e regras de agentes de IA
-│   └── rules/                  # Regras canônicas (clean-code, principles)
-├── .githooks/                  # Ganchos Git locais (pre-commit, commit-msg)
-├── .github/                    # Automações e workflows remotos do GitHub Actions
-├── docs/                       # Documentação técnica detalhada
-├── src/                        # Código-fonte principal da aplicação
-├── AGENTS.md                   # Constituição e instruções para agentes de IA
-├── CONTRIBUTING.md             # Guia de desenvolvimento e convenções locais
-├── Makefile                    # Orquestrador POSIX silencioso e catálogo de tarefas
-├── PRINCIPLES.md               # Os 22 Princípios de Engenharia Soberanos
-├── README.md                   # Este portal de introdução e guia rápido
-├── TODO.md                     # Roadmap de tarefas e itens em aberto
-└── VERSION                     # Versão semântica canônica do projeto
+├── .agents/
+│   └── rules/
+├── .githooks/
+├── .github/
+├── docs/
+├── src/
+├── AGENTS.md
+├── CONTRIBUTING.md
+├── Makefile
+├── PRINCIPLES.md
+├── README.md
+├── TODO.md
+└── VERSION
 ```
+
+- **`.agents/rules/`:** governança local e regras canônicas para agentes de IA (`clean-code`, `principles`).
+- **`.githooks/` e `.github/`:** ganchos Git locais (`pre-commit`, `commit-msg`) e workflows do GitHub Actions.
+- **`docs/` e `src/`:** documentação técnica detalhada e código-fonte principal.
+- **`AGENTS.md`, `CONTRIBUTING.md` e `PRINCIPLES.md`:** briefing de IA, guia de contribuição e os 22 princípios soberanos.
+- **`Makefile`, `README.md`, `TODO.md` e `VERSION`:** orquestrador POSIX silencioso, portal inicial, roadmap e versão semântica.
 
 ---
 
