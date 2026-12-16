@@ -80,6 +80,7 @@ Todo componente deste ecossistema (`Shell`, `Setup`, `Profile`, `Vault`, `Templa
 
 - **Provisionamento completo em um comando:** `lx`, `fb`, `ob`, `nb`, `ix` (VMs) e `fbc`, `lxc`, `ixc` (containers) auto-instalam dependências de host ausentes, baixam imagens oficiais verificadas, aplicam o perfil escolhido (`--env`, `--server`, `--dev`) e transferem/destravam `vault.key` automaticamente quando `--vault` é solicitado.
 - **Compatibilidade Linux pronta para daemons:** no FreeBSD (Linuxulator) e no OmniOS (LX-branded Zones), `lxc` provisiona **Devuan + OpenRC** (padrão) ou **Alpine + OpenRC** (`--distro alpine`) com bloqueio preventivo contra `systemd`, garantindo que bancos de dados e serviços (`postgresql`, `mariadb`, `mongodb`, `nginx`) subam redondos de primeira via `rc-service`.
+- **Camada base em Python 3 (stdlib) e `flua`:** o runtime `Python 3` é instalado na base pelo `Setup` (`base`, `shells` e `server`) sem dependências externas nem bytecode (`PYTHONDONTWRITEBYTECODE=1`), com fallback sob demanda quando o `Shell` roda isolado; no FreeBSD, a automação nativa complementa esse núcleo com `flua`.
 
 ## 📋 Arquitetura Híbrida (Submodules + Clone Privado)
 
