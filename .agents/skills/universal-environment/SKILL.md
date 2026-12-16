@@ -1,52 +1,39 @@
 ---
 name: universal-environment
 description: >-
-    Runbook cognitivo para governança e orquestração do hub Universal Environment.
-    Usar ao gerenciar submódulos, orquestrar operações via Makefile, propagar
-    documentos canônicos e garantir paridade nos componentes do ecossistema.
+    ATIVE ao governar ou orquestrar o hub Universal Environment: gerenciar os 7 submódulos
+    públicos, clone privado do Vault, alvo make do Makefile global, Template SSoT ou
+    propagação de ENVIRONMENT.md e PRINCIPLES.md entre componentes.
 ---
 
-# 🌐 Universal Environment — Orquestrador do Ecossistema
+# Universal Environment — Orquestrador do Ecossistema
 
-Este guia define os modelos de governança, o isolamento entre bancada e produção e o fluxo operacional do repositório **Universal Environment** (hub orquestrador de todos os componentes soberanos).
+Este guia define a governança, o isolamento entre bancada e produção e o fluxo operacional do hub `Environment` (4 Core + 4 Editors + `Template`).
 
----
+## 1. Bancada de Desenvolvimento vs. Runtimes de Produção
 
-## 🏛️ Bancada de Desenvolvimento vs. Runtimes de Produção
+O repositório `Environment` (`${WORKSPACE_DIR}/Environment`, resolvido dinamicamente) atua exclusivamente como bancada de desenvolvimento e orquestração:
 
-O repositório `Environment` (`$WORKSPACE_DIR/Environment`, resolvido dinamicamente a partir do hub de desenvolvimento ativo) funciona **estritamente como bancada de desenvolvimento e orquestração**:
+1. **Isolamento de produção:** nenhum script ou config deste diretório deve ser consumido diretamente pelo SO.
+2. **Sem symlinks para o hub:** não crie links simbólicos de configs do sistema apontando para dentro da bancada.
+3. **Provisionamento canônico:** `make install` (ou `./environment.sh install`) provisiona cada repositório em seu caminho formal (`~/.local/share/shell`, `~/.local/share/profile`, `~/.local/share/setup`, `~/.local/share/vault`, `~/.emacs.d`, etc.).
+4. **Ciclo de propagação:** edite na bancada, valide com `make test` e `make audit`, faça commit e push; atualize os runtimes via `git pull --ff-only` (ou `upsh`/`uprc`/`uped`/`upvt`), evitando `cp`/`rsync` manual que deixa o clone sujo.
 
-1. **Isolamento de Produção:** Nenhum script ou configuração deste diretório deve ser consumido diretamente pelo sistema operacional.
-2. **Vedação de Symlinks para o Hub:** É proibido criar links simbólicos a partir de configurações do sistema apontando para o interior do repositório hub.
-3. **Provisionamento Canônico:** A instalação é realizada via `make install` (ou `./environment.sh install`), que provisiona cada repositório em suas localizações formais (`~/.local/share/shell`, `~/.config/profile`, `~/.local/share/vault`, `~/.emacs.d`, etc).
-4. **Ciclo Sagrado de Propagação:**
-    - Edições são realizadas exclusivamente na bancada, validadas via `make test` e `make audit`, e enviadas ao Git upstream.
-    - Runtimes de produção atualizam-se unicamente via `git pull` (ou rotinas de ciclo como `upsh`).
-    - **Proibição de Cópia Manual:** É expressamente vedado utilizar `cp` ou `rsync` da bancada para os diretórios de runtime no sistema, prevenindo árvores de trabalho em estado sujo (`dirty`).
+## 2. Roteador Modular de Operações
 
----
+Consulte os módulos especializados em `references/` sob demanda:
 
-## 🗂️ Roteador Modular de Operações
+- [references/hub-operations.md](references/hub-operations.md): matriz de responsabilidades dos componentes, ciclo de vida dos 7 submódulos + `Vault`, propagação de `ENVIRONMENT.md`/`PRINCIPLES.md` e biblioteca semântica `_ui_*`.
+- [references/runtime-hybrid.md](references/runtime-hybrid.md): runtime híbrido sob demanda (Python stdlib em `Setup/common/vm/_vm/` e `Shell/library/hypervisor/_hyp/`, FreeBSD `flua`, Bhyve e Linuxulator).
 
-Consulte os manuais técnicos especializados em `references/`:
+## 3. Invariantes de Engenharia
 
-- [references/operations.md](references/operations.md): Matriz de responsabilidade dos 8 componentes, ciclo de vida de submódulos Git, sincronização de `ENVIRONMENT.md`/`PRINCIPLES.md` e biblioteca semântica de terminal `_ui_*`.
-- [references/runtime-hybrid.md](references/runtime-hybrid.md): Runtime opcional Linux sob demanda no FreeBSD via Bhyve/Linuxulator (execução nativa no host é o padrão).
+- **Modularização atômica:** receitas em `Setup` são idempotentes e escritas em POSIX `sh`, delegando lógica complexa de VM para `_vm/` (Python stdlib) e `flua` no FreeBSD.
+- **Sensibilidade de display:** editores inspecionam capacidades gráficas em voo com degradação graciosa para raw TTY 16 cores.
+- **Paridade multiplataforma:** 7 SOs de primeira classe (`Linux`, `FreeBSD`, `Windows`, `macOS`, `OpenBSD`, `NetBSD`, `illumos`).
+- **Out-of-the-Box:** zero intervenções manuais de permissões ou lembretes pós-clonagem.
 
----
-
-## 📐 Invariantes de Engenharia e Roadmap
-
-- **Modularização Atômica:** Scripts do componente `Setup` são idempotentes e escritos em POSIX `sh`.
-- **Sensibilidade de Display:** Editores inspecionam capacidades gráficas e de aceleração em voo com degradação graciosa.
-- **Paridade Multiplataforma:** Perfis de shell e terminal preservam equivalência entre UNIX e Windows.
-- **Instalação Out-of-the-Box:** Zero intervenções manuais de permissões pós-clonagem.
-
----
-
-## 🚀 Quality Gates de Validação
-
-Antes de concluir qualquer ciclo de modificação no repositório:
+## 4. Quality Gates de Validação
 
 ```sh
 git diff --check
