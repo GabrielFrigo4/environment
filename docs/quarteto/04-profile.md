@@ -26,7 +26,7 @@ flowchart TD
     end
 
     subgraph AI ["Agentes Cognitivos"]
-        SKILLS["agents/skills/ (19 Portable AI Skills)"]
+        SKILLS["agents/skills/ (17 Portable AI Skills)"]
         RULES[".agents/rules/ (Regras Constitucionais)"]
     end
 
@@ -55,9 +55,9 @@ No Windows, o motor opera via MSYS2/Bash aproveitando o suporte a links simbóli
 
 ## 🧠 O Catálogo de Portable AI Skills
 
-O Profile mantém 19 runbooks cognitivos compactos em `agents/skills/` (expostos via `~/.gemini/config/skills`) que ensinam agentes autônomos a operar sob a filosofia do ecossistema:
+O Profile mantém 17 runbooks cognitivos compactos em `agents/skills/` (expostos via `~/.gemini/config/skills`) que ensinam agentes autônomos a operar sob a filosofia do ecossistema:
 
-- **`antifragile-engineering`:** Auto-cura em tempo de execução e resolução em cascata.
+- **`unix-philosophy-auditor`:** Auditoria contra os 22 princípios UNIX, auto-cura em tempo de execução e resolução em cascata.
 - **`clean-code-refactor`:** Refatorações Clean-Break sem carregar legado ou duplicação.
 - **`technical-writing-standards`:** Regras para diagramas Mermaid, formatação Prettier e documentação canônica.
 - **`agentic-repo-governance`:** Governança constitucional, curadoria C.A.R.P. e precedência de regras.
