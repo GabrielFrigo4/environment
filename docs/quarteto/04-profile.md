@@ -12,7 +12,7 @@ O repositório **Profile** é a **identidade do usuário**. Ele cuida de tudo o 
 
 1. **Governança XDG Rigorosa:** Nada é despejado na raiz do `$HOME` se puder residir sob `$XDG_CONFIG_HOME` (`~/.config`) ou `$XDG_DATA_HOME` (`~/.local/share`).
 2. **Auto-Cura e Reconciliação Bidirecional:** O motor `profile.sh` cria links simbólicos seguros, detecta divergências (`--status` / `-s`) e permite puxar alterações feitas em tempo de voo de volta para o controle de versão (`--pull`).
-3. **Catálogo de Portable AI Skills:** Um acervo soberano de habilidades cognitivas compactas e atemporais ($\le 256$ linhas cada) prontas para consumo por agentes autônomos.
+3. **Catálogo de Portable AI Skills:** Um acervo soberano de habilidades cognitivas compactas e atemporais (≤ 256 linhas cada) prontas para consumo por agentes autônomos.
 4. **Invariante `rm -rf .agents` (Hermetismo):** Se qualquer pasta de agentes ou IA for expurgada, os dotfiles continuam operando com 100% de estabilidade.
 
 ```mermaid
