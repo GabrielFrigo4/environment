@@ -29,13 +29,11 @@ done
 
 if [ -z "${_name}" ]; then
 	_ui_banner "Universal Project Archetype Initializer"
-	printf "Nome do Projeto (ex: MeuProjeto): "
-	read -r _name
+	_ui_prompt _name "Nome do Projeto (ex: MeuProjeto): " "" || { _ui_err "Nome do projeto obrigatório em modo não-interativo (use NAME= ou argumento posicional)."; exit 1; }
 fi
 
 if [ -z "${_desc}" ]; then
-	printf "Descrição do Projeto: "
-	read -r _desc
+	_ui_prompt _desc "Descrição do Projeto: " "" || _desc=""
 fi
 
 [ -z "${_app}" ] && _app="$(printf "%s" "${_name}" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')"
