@@ -304,17 +304,17 @@ lint-format:
 audit:
 	_sh=$$(command -v bash 2> "/dev/null" || command -v zsh 2> "/dev/null" || echo sh); \
 	"$$_sh" -n environment.sh
-	$(UI) step "[1/6] Auditando Setup..."
+	$(UI) step "[1/7] Auditando Setup..."
 	PYTHONPYCACHEPREFIX="$${PYTHONPYCACHEPREFIX:-$$HOME/.cache/pycache}" PYTHONDONTWRITEBYTECODE=1 python3 Setup/.scripts/audit/all.py
-	$(UI) step "[2/6] Auditando Profile..."
+	$(UI) step "[2/7] Auditando Profile..."
 	PYTHONPYCACHEPREFIX="$${PYTHONPYCACHEPREFIX:-$$HOME/.cache/pycache}" PYTHONDONTWRITEBYTECODE=1 python3 Profile/.scripts/audit/all.py
-	$(UI) step "[3/6] Validando sintaxe do Shell..."
+	$(UI) step "[3/7] Validando sintaxe do Shell..."
 	_sh=$$(command -v bash 2> "/dev/null" || command -v zsh 2> "/dev/null" || echo sh); \
 	find Shell -name "*.sh" -not -path "*/.git/*" -exec "$$_sh" -n {} +; \
 	if command -v luac > "/dev/null" 2>&1 && [ -f "Shell/target/windows/cmd/profile.lua" ]; then \
 		luac -p Shell/target/windows/cmd/profile.lua; \
 	fi
-	$(UI) step "[4/6] Validando sintaxe e auditoria do Vault..."
+	$(UI) step "[4/7] Validando sintaxe e auditoria do Vault..."
 	_sh=$$(command -v bash 2> "/dev/null" || command -v zsh 2> "/dev/null" || echo sh); \
 	if [ -f "Vault/vault.sh" ]; then \
 		find Vault -name "*.sh" -not -path "*/.git/*" -exec "$$_sh" -n {} +; \
@@ -322,15 +322,21 @@ audit:
 	else \
 		$(UI) info "Vault privado ausente neste clone; pulando."; \
 	fi
-	$(UI) step "[5/6] Validando a Suíte de Editores (Sintaxe & Headless)..."
+	$(UI) step "[5/7] Validando a Suíte de Editores (Sintaxe & Headless)..."
 	(cd Editor/Helix && $(MAKE) test)
 	_sh=$$(command -v bash 2> "/dev/null" || command -v zsh 2> "/dev/null" || echo sh); \
 	find Editor -name "*.sh" -not -path "*/.git/*" -exec "$$_sh" -n {} + && $(UI) ok "Editor Shell Scripts: sintaxe POSIX OK"
 	(cd Editor/NeoVim && $(MAKE) test)
 	(cd Editor/Vim && $(MAKE) test)
 	(cd Editor/Emacs && $(MAKE) test)
-	$(UI) step "[6/6] Auditando Template..."
+	$(UI) step "[6/7] Auditando Template..."
 	PYTHONPYCACHEPREFIX="$${PYTHONPYCACHEPREFIX:-$$HOME/.cache/pycache}" PYTHONDONTWRITEBYTECODE=1 python3 Template/.scripts/audit/all.py
+	$(UI) step "[7/7] Auditando skills, rules e AGENTS.md em todo o ecossistema..."
+	for _r in . Shell Vault Editor/Emacs Editor/Helix Editor/NeoVim Editor/Vim; do \
+		if [ -d "$$_r" ]; then \
+			PYTHONDONTWRITEBYTECODE=1 python3 -B Template/.scripts/audit/skills.py --root "$$_r" || exit 1; \
+		fi; \
+	done
 	$(UI) sub "[Trava] Verificando ausência de __pycache__ e *.pyc na árvore..."
 	_py_junk="$$(find . -not -path "*/.git/*" \( -type d -name "__pycache__" -o -type f -name "*.py[cod]" \))"; \
 	if [ -n "$$_py_junk" ]; then \

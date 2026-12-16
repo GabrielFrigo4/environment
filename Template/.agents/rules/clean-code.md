@@ -1,80 +1,33 @@
 ---
-description: Regra canônica de Clean Code e arquitetura de comentários no ecossistema soberano.
+description: Regra canônica de Clean Code, comentários, docstrings agnósticas e portabilidade sh.
 globs: "**/*"
 always_on: true
 ---
 
-# 🧼 Clean Code & Taxonomia Tripartite de Comentários
+# Clean Code, Comentários e Documentação Formal
 
-No ecossistema de engenharia de Gabriel Frigo, o código deve ser autoexplicativo, enxuto, determinístico e elegante por construção. A política de comentários segue uma taxonomia tripartite estrita e universal.
+O código do ecossistema deve ser autoexplicativo, coeso e determinístico. Nomes claros, funções curtas e retorno antecipado substituem explicações narrativas.
 
-## 🏛️ A Taxonomia Tripartite de Comentários
+## Taxonomia Tripartite de Comentários
 
-### 1. Comentários de Sistema (PERMITIDOS)
+1. **Sistema (permitido):** shebangs (`#!/usr/bin/env sh`, `#!/usr/bin/env python3`), pragmas (`#pragma once`, `//go:embed`), diretivas de linter (`# shellcheck disable=...`, `# noqa`, `;;; -*- lexical-binding: t -*-`) e marcadores `# template:sync`.
+2. **Estrutural 64/32 (permitido):**
+    - Cabeçalho de topo nas linhas 2 a 4 com exatamente 64 hífens (`# ----------------------------------------------------------------`).
+    - Seções internas com réguas de 32 colunas (`### ================================` e `### --------------------------------`) e títulos em MAIÚSCULO sem parênteses ou colchetes.
+    - Seções em `.gitignore` com réguas de 64 sinais de igualdade (`# ================================================================`).
+3. **Explicativo/narrativo (proibido):** comentários descrevendo o que o código já expressa em código-fonte, configs ou blocos de código dentro de Markdown.
 
-Instruções mandatórias e metadados estruturais exigidos pelo sistema operacional, compiladores, interpretadores e ferramentas de análise estática:
+## Documentação Formal de Símbolos (Agnóstica de Linguagem)
 
-1. **Shebang na Linha 1:** `#!/usr/bin/env sh` ou `#!/usr/bin/env python3`.
-2. **Pragmas e Diretivas de Compilação:** Pragmas indispensáveis (`//go:embed`, `//go:build`, `/* @vite-ignore */`, `#pragma once`, `# shellcheck disable=...`, `;;; -*- lexical-binding: t -*-`).
-3. **Frontmatter YAML:** Metadados estruturais delimitados por `---` no topo de documentações ou regras.
+Em qualquer linguagem que separe comentários narrativos de documentação formal (ex.: Python `"""..."""`, Lisp/Emacs Lisp, Rust `///`, Zig `///`, Elixir `@doc`, Julia, Go, JSDoc/TSDoc, Javadoc, Doxygen, C# XML, Ruby YARD), a documentação formal é **documentação**, não comentário.
 
-### 2. Comentários Estruturais de 64/32 Colunas (PERMITIDOS)
+- **Locais permitidos:** topo do módulo (uma curta), definições de tipo (classes, structs, enums, traits) e funções ou métodos. Nunca deixe _string literals_ soltas nem doc-comments avulsos no corpo do código.
+- **Contrato:** use a sintaxe idiomática da linguagem, abra com frase direta no imperativo terminando com ponto final e documente parâmetros, retorno, efeitos colaterais e erros relevantes.
+- **Nota de runtime (Python):** priorize `stdlib` em utilitários de sistema, execute com `PYTHONDONTWRITEBYTECODE=1 python3 -B` e configure `PYTHONUTF8=1 PYTHONIOENCODING=utf-8` em _pipes_.
 
-Delimitadores geométricos de arquitetura estritamente padronizados:
+## Portabilidade Shell e Escapes ANSI
 
-1. **Header Banner do Arquivo (Exatamente 64 hífens nas linhas 2-4):**
-    ```text
-    # ----------------------------------------------------------------
-    # Makefile: <Nome do Projeto ou Módulo>
-    # ----------------------------------------------------------------
-    ```
-2. **Seções Estruturais Maiores (Régua de 32 caracteres com igualdade):**
-    ```text
-    ### ================================
-    ### QUALIDADE & VALIDAÇÃO
-    ### ================================
-    ```
-3. **Subseções Internas (Régua de 32 caracteres com hífen):**
-    ```text
-    ### --------------------------------
-    ### SETUP & GANCHO LOCAL
-    ### --------------------------------
-    ```
-4. **Seções Estruturais em `.gitignore` (Régua de 64 caracteres com igualdade):**
-    ```text
-    # ================================================================
-    # Operating System Cruft
-    # ================================================================
-    ```
-5. **Regra do Não-Vazamento:** O título da seção DEVE estar estritamente contido no limite de 32 colunas (ou 64 em `.gitignore`), sem parênteses ou caracteres soltos que vazem a régua.
-
-### 3. Comentários Explicativos/Narrativos (ESTRITAMENTE PROIBIDOS)
-
-É expressamente proibido inserir comentários explicando o que o código faz, como faz ou parafraseando lógica algorítmica:
-
-- **Proibição Universal:** Aplica-se a código-fonte executável, scripts utilitários, dotfiles, manifestos de configuração **E TAMBÉM a blocos de código dentro de documentos Markdown**!
-- Violações típicas a rejeitar:
-    - `// inicializa a variável de controle`
-    - `// loop para percorrer os itens`
-    - `# verifica se o arquivo existe`
-    - `/* atualiza o estado */`
-- Se um bloco de código parece complexo a ponto de sugerir explicação textual, **refatore-o imediatamente**:
-    - Extraia funções puras com nomes semânticos declarativos.
-    - Adote variáveis autoexplicativas (`isCacheValid`, `maxRetryAttempts`).
-    - Torne o fluxo linear e reduza aninhamentos profundos.
-
-## 🚫 Banimento de Notação Octal para Bytes e Escapes ANSI
-
-- Não utilize notação octal (base-8 para `ESC`/`0x1b`, `SOH`/`0x01`) para caracteres de escape ANSI, formatação de cores em terminal ou bytes arbitrários.
-- **Forma Canônica:** Utilize `$'\e'` (em Makefiles: `_e=$$'\e';`) ou escapes hexadecimais (`\x1b`, `\x01`).
-- **Exceção Exclusiva para Octal:** Notação octal é aceita e exigida **estritamente** em contextos onde a natureza matemática da informação é octal por definição de sistema de arquivos POSIX (`chmod 0755`, `chmod 0644`, `chmod 0700`, `chmod 0600`, `umask 022`).
-
-## 🏕️ Regra do Escoteiro (Boy Scout Rule)
-
-- Sempre deixe o arquivo mais limpo, mais aderente aos padrões e com menos warnings do que quando você o abriu.
-- Encontrou whitespace residual no final de linhas, shebangs incorretos, permissões erradas ou comentários narrativos? Corrija-os proativamente.
-
-## 📦 Hermetismo de Produção (`rm -rf .agents`)
-
-- O código em produção, compilação de binários e rotinas de deploy **NUNCA** devem depender de arquivos contidos em `.agents/` ou `.githooks/`.
-- Deletar `.agents/` deve deixar o repositório 100% operacional.
+- **Scripts portáveis (`sh`):** em `Setup`, hooks e utilitários multi-SO, use `#!/usr/bin/env sh`, `set -eu`, aspas em variáveis e redirecionamentos (`> "/dev/null" 2>&1`), `printf` para formatação/escapes e **sem `local`** (compatível com `dash`, FreeBSD `sh`, NetBSD `sh` e illumos `ksh93`).
+- **Shells interativos (`Shell`):** a Classe Ouro (`zsh`, `bash`, FreeBSD `sh`, OpenBSD `ksh`) aceita `local` dentro de funções interativas; `fish`, `nushell`, `pwsh` e CMD+Clink mantêm paridade de comandos.
+- **Elevação segura:** verifique `doas` apenas quando `doas.conf` existir (`/etc/doas.conf`, `/usr/local/etc/doas.conf` ou `/usr/pkg/etc/doas.conf`); caso contrário, use `sudo`.
+- **Escapes ANSI:** use `$'\e'` ou `\x1b` (em Makefiles: `$$'\e'`). Reserve notação octal exclusivamente para permissões POSIX (`chmod 0755`, `0644`, `0700`, `0600`, `umask 022`).
