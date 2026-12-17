@@ -23,7 +23,7 @@ Em qualquer linguagem que separe comentários narrativos de documentação forma
 
 - **Locais permitidos:** topo do módulo (uma curta), definições de tipo (classes, structs, enums, traits) e funções ou métodos. Nunca deixe _string literals_ soltas nem doc-comments avulsos no corpo do código.
 - **Contrato:** use a sintaxe idiomática da linguagem, abra com frase direta no imperativo terminando com ponto final e documente parâmetros, retorno, efeitos colaterais e erros relevantes.
-- **Nota de runtime (Python):** priorize `stdlib` em utilitários de sistema, execute com `PYTHONDONTWRITEBYTECODE=1 python3 -B` e configure `PYTHONUTF8=1 PYTHONIOENCODING=utf-8` em _pipes_.
+- **Nota de runtime (Python):** adote **`Python 3.11+` (`stdlib`)** como piso mínimo sem fixar versão na instalação, execute com `PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 PYTHONIOENCODING=utf-8 PYTHON_LAZY_IMPORTS=all python3 -B` e use **aprimoramento progressivo por detecção de capacidades em tempo de execução (estilo `IFUNC`)** via `_compat.py` (_opt-in_ sincronizado de `Template/.scripts/_compat.py` com `# template:sync`).
 
 ## Portabilidade Shell e Escapes ANSI
 

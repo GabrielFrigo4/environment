@@ -83,6 +83,51 @@ def run_tests():
         assert (os.stat(os.path.join(vault, "AGENTS.md")).st_mode & 0o777) == 0o600
         assert (os.stat(os.path.join(repo, "AGENTS.md")).st_mode & 0o777) == 0o644
         assert (os.stat(os.path.join(repo, ".githooks", "pre-commit")).st_mode & 0o777) == 0o755
+        compat_tpl = os.path.join(tpl_dir, ".scripts", "_compat.py")
+        os.makedirs(os.path.dirname(compat_tpl), exist_ok=True)
+        compat_v2 = "# template:sync\nMIN_PYTHON = (3, 11)\n"
+        with open(compat_tpl, "w", encoding="utf-8", newline="") as fp:
+            fp.write(compat_v2)
+        sync_mod.sync_repo(repo, tpl_dir, bootstrap=True, dry_run=False)
+        assert not os.path.exists(os.path.join(repo, "library", "_compat.py"))
+        assert not os.path.exists(os.path.join(repo, "common", "vm", "_compat.py"))
+        sync_mod.sync_repo(vault, tpl_dir, bootstrap=True, dry_run=False)
+        assert not os.path.exists(os.path.join(vault, "library", "_compat.py"))
+        shell_repo = os.path.join(tmp, "ShellLike")
+        os.makedirs(os.path.join(shell_repo, ".git"))
+        os.makedirs(os.path.join(shell_repo, "library"))
+        sh_compat = os.path.join(shell_repo, "library", "_compat.py")
+        with open(sh_compat, "w", encoding="utf-8", newline="") as fp:
+            fp.write("# template:sync\nMIN_PYTHON = (3, 9)\n")
+        sync_mod.sync_repo(shell_repo, tpl_dir, bootstrap=False, dry_run=True)
+        assert "3, 9" in sync_mod.read_text(sh_compat)
+        sync_mod.sync_repo(shell_repo, tpl_dir, bootstrap=False, dry_run=False)
+        assert sync_mod.read_text(sh_compat) == compat_v2
+        assert (os.stat(sh_compat).st_mode & 0o777) == 0o644
+        setup_repo = os.path.join(tmp, "SetupLike")
+        os.makedirs(os.path.join(setup_repo, ".git"))
+        os.makedirs(os.path.join(setup_repo, "common", "vm"))
+        vm_compat = os.path.join(setup_repo, "common", "vm", "_compat.py")
+        with open(vm_compat, "w", encoding="utf-8", newline="") as fp:
+            fp.write("# template:sync\nMIN_PYTHON = (3, 10)\n")
+        sync_mod.sync_repo(setup_repo, tpl_dir, bootstrap=False, dry_run=False)
+        assert sync_mod.read_text(vm_compat) == compat_v2
+        assert (os.stat(vm_compat).st_mode & 0o777) == 0o644
+        frozen_repo = os.path.join(tmp, "FrozenLike")
+        os.makedirs(os.path.join(frozen_repo, ".git"))
+        os.makedirs(os.path.join(frozen_repo, "library"))
+        fr_compat = os.path.join(frozen_repo, "library", "_compat.py")
+        with open(fr_compat, "w", encoding="utf-8", newline="") as fp:
+            fp.write("CUSTOM = True\n")
+        sync_mod.sync_repo(frozen_repo, tpl_dir, bootstrap=True, dry_run=False)
+        assert sync_mod.read_text(fr_compat) == "CUSTOM = True\n"
+        os.makedirs(os.path.join(vault, "library"))
+        v_compat = os.path.join(vault, "library", "_compat.py")
+        with open(v_compat, "w", encoding="utf-8", newline="") as fp:
+            fp.write("# template:sync\nMIN_PYTHON = (3, 10)\n")
+        sync_mod.sync_repo(vault, tpl_dir, bootstrap=False, dry_run=False)
+        assert sync_mod.read_text(v_compat) == compat_v2
+        assert (os.stat(v_compat).st_mode & 0o777) == 0o600
 
     print("OK: test-sync-template.py")
 

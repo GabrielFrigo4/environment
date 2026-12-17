@@ -10,6 +10,10 @@ import subprocess
 import sys
 
 PRUNE_DIRS = {"usr", "elpaca", "node_modules", ".venv", "var", "tmp"}
+OPT_IN_MAPPED = (
+    (".scripts/_compat.py", "library/_compat.py", 0o644),
+    (".scripts/_compat.py", "common/vm/_compat.py", 0o644),
+)
 
 HASH_START_RE = re.compile(r"^#\s*template:sync:local:start(?:\s+([A-Za-z0-9._-]+))?\s*$")
 HASH_END_RE = re.compile(r"^#\s*template:sync:local:end(?:\s+[A-Za-z0-9._-]+)?\s*$")
@@ -222,6 +226,20 @@ def sync_repo(repo_dir, template_dir, bootstrap=False, dry_run=False):
                 sync_file(sfile, dfile, bootstrap=bootstrap, dry_run=dry_run, allow_missing=True)
                 if not dry_run and fname.endswith(".py"):
                     safe_chmod(dfile, 0o755)
+
+    for src_rel, dst_rel, mode in OPT_IN_MAPPED:
+        src_mapped = os.path.join(template_dir, src_rel)
+        dst_mapped = os.path.join(repo_dir, dst_rel)
+        sync_file(
+            src_mapped,
+            dst_mapped,
+            bootstrap=False,
+            dry_run=dry_run,
+            allow_missing=False,
+            is_env_root=is_env_root,
+        )
+        if not dry_run and os.path.isfile(dst_mapped):
+            safe_chmod(dst_mapped, 0o600 if repo_name == "Vault" else mode)
 
     if not dry_run:
         is_vault = repo_name == "Vault"

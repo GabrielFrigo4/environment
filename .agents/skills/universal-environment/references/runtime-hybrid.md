@@ -2,10 +2,11 @@
 
 Este guia documenta a arquitetura híbrida de VMs/containers e os runtimes Linux opcionais sob demanda no FreeBSD (onde terminal, editores e agentes executam **nativamente no host** por padrão).
 
-## 1. Arquitetura Híbrida (`Python stdlib` + `flua`)
+## 1. Arquitetura Híbrida (`Python 3.11+ stdlib` + `flua`)
 
-- **`Setup/common/vm/`:** o núcleo complexo de provisionamento reside em `_vm/` (Python stdlib, sem dependências externas, validado por `test_vm.py`), exposto por wrappers POSIX `sh` enxutos e backends específicos (`backend-*.sh`, `backend-hyperv.ps1`).
-- **`Shell/library/hypervisor/`:** substituiu o antigo arquivo único `hypervisor.sh`; combina `_hyp/` (Python stdlib), `freebsd.lua` (FreeBSD `flua` para jails e VMs Bhyve) e módulos POSIX finos (`backends.sh`, `common.sh`, `containers.sh`, `managers.sh`, `ops.sh`).
+- **Piso e camada `_compat.py` (estilo `IFUNC`):** todos os núcleos Python adotam `Python 3.11+` apenas com `stdlib` (sem versão fixada, `PYTHONDONTWRITEBYTECODE=1`, `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8` e `PYTHON_LAZY_IMPORTS=all`) com **aprimoramento progressivo por detecção de capacidades em tempo de execução (estilo `IFUNC`)**. A fonte canônica vive em `Template/.scripts/_compat.py` (`# template:sync`), sincronizada em modo _opt-in_ apenas onde já existe (`Shell/library/_compat.py` e `Setup/common/vm/_compat.py`).
+- **`Setup/common/vm/`:** o núcleo complexo de provisionamento reside em `_vm/` (Python `3.11+` stdlib apoiado por `_compat.py`, sem dependências externas, validado por `test_vm.py`), exposto por wrappers POSIX `sh` enxutos e backends específicos (`backend-*.sh`, `backend-hyperv.ps1`).
+- **`Shell/library/hypervisor/` e `Shell/library/functions/_archive/`:** combinam núcleos Python `3.11+` stdlib (`_hyp/` e `_archive/`, apoiados por `library/_compat.py`), `freebsd.lua` (FreeBSD `flua` para jails e VMs Bhyve) e módulos POSIX finos (`backends.sh`, `common.sh`, `containers.sh`, `managers.sh`, `ops.sh`, `archive.sh`).
 - **Aliases de convidados:** `fb` (FreeBSD), `lx` (Linux), `ob` (OpenBSD), `nb` (NetBSD) e `ix` (illumos).
 
 ## 2. Topologia Opcional Host/Guest no FreeBSD
