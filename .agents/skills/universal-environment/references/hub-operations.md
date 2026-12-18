@@ -45,8 +45,8 @@ make install
 
 - `_ui_step`: início de etapa primária (`==>`).
 - `_ui_sub`: subtarefa ou item em validação (`  ↳`).
-- `_ui_ok`: conclusão bem-sucedida (`  ✅`).
-- `_ui_warn`: alerta preventivo sem interrupção (`  ⚠️`).
-- `_ui_err`: falha crítica direcionada ao `stderr` (`  ❌`).
-- `_ui_info`: informação contextual relevante (`  ℹ️`).
+- `_ui_ok`: conclusão bem-sucedida (`  ✔` em PTY / `  OK` em raw TTY/pipe).
+- `_ui_warn`: alerta preventivo sem interrupção (`  ` em PTY / `  WARN` em raw TTY/pipe).
+- `_ui_err`: falha crítica direcionada ao `stderr` (`  ✘` em PTY / `  FAIL` em raw TTY/pipe).
+- `_ui_info`: informação contextual relevante (`  ` em PTY / `  INFO` em raw TTY/pipe).
 - `_ui_banner`: linha de destaque estrutural (64 `=`).
