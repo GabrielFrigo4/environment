@@ -129,6 +129,43 @@ def run_tests():
         assert sync_mod.read_text(v_compat) == compat_v2
         assert (os.stat(v_compat).st_mode & 0o777) == 0o600
 
+        for pkg, fname, body in (
+            ("lib", "__init__.py", "# template:sync\nMIN_PYTHON = (3, 11)\n"),
+            ("lib", "policy.py", "# template:sync\nPOLICY_V = 2\n"),
+            ("hooks", "__init__.py", "# template:sync\n"),
+            ("hooks", "pre_commit.py", "# template:sync\nHOOK_V = 2\n"),
+        ):
+            p = os.path.join(tpl_dir, ".scripts", pkg, fname)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w", encoding="utf-8", newline="") as fp:
+                fp.write(body)
+        os.makedirs(os.path.join(tpl_dir, ".scripts", "lib", "__pycache__"), exist_ok=True)
+        with open(os.path.join(tpl_dir, ".scripts", "lib", "stale.pyc"), "wb") as fp:
+            fp.write(b"pyc")
+        sync_mod.write_text(
+            os.path.join(tpl_dir, ".githooks", "pre-commit"),
+            "#!/usr/bin/env sh\n# template:sync\necho shim_v3\n# template:sync:local:start post-checks\n# template:sync:local:end post-checks\nexit 0\n",
+        )
+        sync_mod.write_text(
+            os.path.join(shell_repo, ".githooks", "pre-commit"),
+            "#!/usr/bin/env sh\n# template:sync\necho shim_old\n# template:sync:local:start post-checks\necho gen_completions\n# template:sync:local:end post-checks\nexit 0\n",
+        )
+        sync_mod.sync_repo(shell_repo, tpl_dir, bootstrap=False, dry_run=True)
+        assert not os.path.exists(os.path.join(shell_repo, ".scripts", "lib", "policy.py"))
+        sync_mod.sync_repo(shell_repo, tpl_dir, bootstrap=False, dry_run=False)
+        pc = sync_mod.read_text(os.path.join(shell_repo, ".githooks", "pre-commit"))
+        assert "shim_v3" in pc and "gen_completions" in pc
+        assert pc.index("gen_completions") < pc.index("exit 0")
+        assert (os.stat(os.path.join(shell_repo, ".scripts", "lib", "policy.py")).st_mode & 0o777) == 0o644
+        assert (os.stat(os.path.join(shell_repo, ".scripts", "hooks", "pre_commit.py")).st_mode & 0o777) == 0o644
+        assert not os.path.exists(os.path.join(shell_repo, ".scripts", "lib", "stale.pyc"))
+        sync_mod.sync_repo(shell_repo, tpl_dir, bootstrap=False, dry_run=False)
+        assert sync_mod.read_text(os.path.join(shell_repo, ".githooks", "pre-commit")) == pc
+        sync_mod.sync_repo(vault, tpl_dir, bootstrap=False, dry_run=False)
+        assert (os.stat(os.path.join(vault, ".scripts", "lib", "policy.py")).st_mode & 0o777) == 0o600
+        assert (os.stat(os.path.join(vault, ".scripts", "hooks", "pre_commit.py")).st_mode & 0o777) == 0o600
+        assert (os.stat(os.path.join(vault, ".githooks", "pre-commit")).st_mode & 0o777) == 0o700
+
     print("OK: test-sync-template.py")
 
 

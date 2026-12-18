@@ -88,6 +88,9 @@ check:
 
 test:
 	$(UI) step "Executando suíte de testes..."
+	if [ -d "tests" ] && command -v python3 > "/dev/null" 2>&1; then \
+		PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests -p "test_*.py" -v; \
+	fi
 	$(UI) ok "Todos os testes aprovados"
 
 audit:

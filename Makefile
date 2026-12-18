@@ -353,6 +353,7 @@ test:
 		[ -d "$$dir" ] && find "$$dir" -name "*.sh" -not -path "*/.git/*" -exec "$$_sh" -n {} +; \
 	done
 	PYTHONPYCACHEPREFIX="$${PYTHONPYCACHEPREFIX:-$$HOME/.cache/pycache}" PYTHONDONTWRITEBYTECODE=1 python3 .scripts/test-sync-template.py
+	if [ -d "Template/tests" ]; then (cd Template && $(MAKE) test); fi
 	[ -d "Shell" ] && (cd Shell && $(MAKE) test)
 	$(UI) ok "Sintaxe de todos os scripts validada"
 

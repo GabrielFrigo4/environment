@@ -16,7 +16,7 @@ O **{{PROJECT_NAME}}** é projetado sob os 22 princípios soberanos de engenhari
 
 - **Simplicidade Inerente:** Zero dependências desnecessárias; foco em código autoexplicativo e manutenível.
 - **Multi-SO por Padrão (7 Plataformas):** Nasce compatível _out-of-the-box_ com `Linux`, `FreeBSD`, `Windows`, `macOS`, `OpenBSD`, `NetBSD` e `illumos` (salvo especialização explícita).
-- **Quality Gates Nativos & Runtime Híbrido:** Ganchos de pré-commit POSIX `sh`, suíte de auditoria estática em Python `3.11+` stdlib (`.scripts/audit/`) e camada _opt-in_ `.scripts/_compat.py` para aprimoramento progressivo por detecção de capacidades em tempo de execução (estilo `IFUNC`).
+- **Quality Gates Nativos & Runtime Híbrido:** Shims Git POSIX `sh` finos (`.githooks/`) delegando para módulos compartilhados em Python `3.11+` stdlib (`.scripts/{lib,hooks}/`, fonte única com `ci.yml`), suíte de auditoria estática (`.scripts/audit/`) e camada _opt-in_ `.scripts/_compat.py` para aprimoramento progressivo por detecção de capacidades em tempo de execução (estilo `IFUNC`).
 - **Orquestração Padronizada:** Interface unificada e previsível através de `Makefile` POSIX silencioso.
 
 ---
@@ -72,9 +72,12 @@ O projeto adota a interface de comando padronizada do ecossistema:
 ├── .github/
 ├── .scripts/
 │   ├── audit/
+│   ├── hooks/
+│   ├── lib/
 │   └── _compat.py
 ├── docs/
 ├── src/
+├── tests/
 ├── AGENTS.md
 ├── CONTRIBUTING.md
 ├── Makefile
@@ -85,8 +88,9 @@ O projeto adota a interface de comando padronizada do ecossistema:
 ```
 
 - **`.agents/rules/`:** governança local e regras canônicas para agentes de IA (`clean-code`, `principles`).
-- **`.githooks/` e `.github/`:** ganchos Git locais (`pre-commit`, `commit-msg`) e workflows do GitHub Actions.
-- **`.scripts/`:** auditoria estática (`audit/`), utilitários de CI (`actions.py`, `ui.sh`) e `_compat.py` (fonte canônica _opt-in_ de compatibilidade `Python 3.11+` estilo `IFUNC`, propagada por `make sync-template` apenas onde o arquivo já existir com `# template:sync`).
+- **`.githooks/` e `.github/`:** shims POSIX `sh` finos (`pre-commit` com slot nomeado `post-checks`, `commit-msg`) e workflows do GitHub Actions.
+- **`.scripts/`:** auditoria estática (`audit/`), motor compartilhado de hooks e CI (`lib/`, `hooks/`), utilitários (`actions.py`, `ui.sh`) e `_compat.py` (fonte canônica _opt-in_ de compatibilidade `Python 3.11+` estilo `IFUNC`, propagada por `make sync-template` apenas onde o arquivo já existir com `# template:sync`).
+- **`tests/`:** suíte `unittest` local do `Template` (`test_hooks.py`, executada via `make test` e mantida fora da propagação).
 - **`docs/` e `src/`:** documentação técnica detalhada e código-fonte principal.
 - **`AGENTS.md`, `CONTRIBUTING.md` e `PRINCIPLES.md`:** briefing de IA, guia de contribuição e os 22 princípios soberanos.
 - **`Makefile`, `README.md`, `TODO.md` e `VERSION`:** orquestrador POSIX silencioso, portal inicial, roadmap e versão semântica.
