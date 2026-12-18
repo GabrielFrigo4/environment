@@ -43,6 +43,7 @@ def _git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
         ["git", "-C", str(repo), *args],
         capture_output=True,
         text=True,
+        env=testing.build_test_env(),
         check=True,
     )
 
@@ -50,7 +51,7 @@ def _git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
 def _init_repo(repo: Path) -> None:
     """Initialize a minimal Git repository with local author identity."""
     repo.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    subprocess.run(["git", "init", "-q", str(repo)], env=testing.build_test_env(), check=True)
     _git(repo, "config", "user.email", "test@example.invalid")
     _git(repo, "config", "user.name", "Hook Tester")
 
@@ -346,6 +347,89 @@ class TestSelectiveTesting(unittest.TestCase):
                                 ),
                                 0,
                             )
+
+
+    def test_build_test_env_and_selective_tests_strip_git_local_vars(self) -> None:
+        """Strip Git repo-local env vars so nested ``git init`` cannot mutate outer repos."""
+        dirty = {
+            "PATH": os.environ.get("PATH", ""),
+            "GIT_AUTHOR_NAME": "Hook Tester",
+            "GIT_DIR": "/tmp/outer/.git/modules/sub",
+            "GIT_INDEX_FILE": "/tmp/outer/.git/modules/sub/index",
+            "GIT_WORK_TREE": "/tmp/outer/sub",
+            "GIT_COMMON_DIR": "/tmp/outer/.git/modules/sub",
+            "GIT_PREFIX": "",
+            "GIT_CONFIG_COUNT": "1",
+            "GIT_CONFIG_KEY_0": "core.bare",
+            "GIT_CONFIG_VALUE_0": "true",
+        }
+        cleaned = testing.build_test_env(dirty)
+        self.assertEqual(cleaned["PYTHONDONTWRITEBYTECODE"], "1")
+        self.assertEqual(cleaned["GIT_AUTHOR_NAME"], "Hook Tester")
+        for forbidden in (
+            "GIT_DIR",
+            "GIT_INDEX_FILE",
+            "GIT_WORK_TREE",
+            "GIT_COMMON_DIR",
+            "GIT_PREFIX",
+            "GIT_CONFIG_COUNT",
+            "GIT_CONFIG_KEY_0",
+            "GIT_CONFIG_VALUE_0",
+        ):
+            self.assertNotIn(forbidden, cleaned)
+
+        if not shutil.which("git"):
+            return
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            outer_git = base / "outer" / ".git" / "modules" / "sub"
+            outer_wt = base / "outer" / "sub"
+            outer_git.mkdir(parents=True)
+            outer_wt.mkdir(parents=True)
+            clean = testing.build_test_env()
+            subprocess.run(["git", "init", "-q", "--bare", str(outer_git)], env=clean, check=True)
+            subprocess.run(
+                ["git", "config", "--file", str(outer_git / "config"), "core.bare", "false"],
+                env=clean,
+                check=True,
+            )
+            subprocess.run(
+                ["git", "config", "--file", str(outer_git / "config"), "core.worktree", str(outer_wt)],
+                env=clean,
+                check=True,
+            )
+            root = base / "repo"
+            _write_text(
+                root / "pkg" / "beta.py",
+                "def value() -> int:\n    return 1\n",
+            )
+            _write_text(
+                root / "pkg" / "test_beta.py",
+                "import os, subprocess, tempfile, unittest\n"
+                "from pathlib import Path\n"
+                "class T(unittest.TestCase):\n"
+                "    def test_isolated(self):\n"
+                "        self.assertNotIn('GIT_DIR', os.environ)\n"
+                "        with tempfile.TemporaryDirectory() as d:\n"
+                "            subprocess.run(['git', '-C', d, 'init', '-q'], check=True)\n"
+                "            self.assertTrue((Path(d) / '.git').is_dir())\n",
+            )
+            hook_env = dict(clean)
+            hook_env.pop("SKIP_HOOK_TESTS", None)
+            hook_env["GIT_DIR"] = str(outer_git)
+            hook_env["GIT_INDEX_FILE"] = str(outer_git / "index")
+            hook_env["GIT_PREFIX"] = ""
+            with _chdir(root), mock.patch.dict(os.environ, hook_env, clear=True):
+                self.assertEqual(
+                    testing.run_selective_tests(["pkg/beta.py"], ["pkg/beta.py", "pkg/test_beta.py"]),
+                    0,
+                )
+            bare = subprocess.check_output(
+                ["git", "config", "--file", str(outer_git / "config"), "--get", "core.bare"],
+                env=clean,
+                text=True,
+            ).strip()
+            self.assertEqual(bare, "false")
 
 
 class TestShimsEndToEnd(unittest.TestCase):
