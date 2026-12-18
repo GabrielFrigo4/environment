@@ -14,7 +14,7 @@ OPT_IN_MAPPED = (
     (".scripts/_compat.py", "library/_compat.py", 0o644),
     (".scripts/_compat.py", "common/vm/_compat.py", 0o644),
 )
-SYNC_SCRIPT_PACKAGES = ("lib", "hooks")
+SYNC_SCRIPT_PACKAGES = ("lib", "hooks", "tasks")
 
 HASH_START_RE = re.compile(r"^#\s*template:sync:local:start(?:\s+([A-Za-z0-9._-]+))?\s*$")
 HASH_END_RE = re.compile(r"^#\s*template:sync:local:end(?:\s+[A-Za-z0-9._-]+)?\s*$")
@@ -184,6 +184,7 @@ def sync_repo(repo_dir, template_dir, bootstrap=False, dry_run=False):
         (".editorconfig", True),
         (".gitattributes", True),
         (".gitignore", False),
+        (".prettierignore", True),
         ("Makefile", False),
     ]
     if not is_env_root:
@@ -276,7 +277,7 @@ def sync_repo(repo_dir, template_dir, bootstrap=False, dry_run=False):
         for fname in os.listdir(repo_dir):
             if fname.endswith(".md"):
                 safe_chmod(os.path.join(repo_dir, fname), cfg_mode)
-        for rel in (".editorconfig", ".gitattributes", ".prettierrc", ".github/workflows/ci.yml", "LICENSE"):
+        for rel in (".editorconfig", ".gitattributes", ".prettierrc", ".prettierignore", ".github/workflows/ci.yml", "LICENSE", "Makefile"):
             safe_chmod(os.path.join(repo_dir, rel), cfg_mode)
         safe_chmod(os.path.join(repo_dir, ".scripts", "actions.py"), hook_mode)
         safe_chmod(os.path.join(repo_dir, ".scripts", "ui.sh"), hook_mode)

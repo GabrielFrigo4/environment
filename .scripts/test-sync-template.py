@@ -166,6 +166,36 @@ def run_tests():
         assert (os.stat(os.path.join(vault, ".scripts", "hooks", "pre_commit.py")).st_mode & 0o777) == 0o600
         assert (os.stat(os.path.join(vault, ".githooks", "pre-commit")).st_mode & 0o777) == 0o700
 
+
+        for fname, body in (
+            ("__init__.py", "# template:sync\n"),
+            ("__main__.py", "# template:sync\n"),
+            ("cli.py", "# template:sync\nTASK_V = 1\n"),
+        ):
+            sync_mod.write_text(os.path.join(tpl_dir, ".scripts", "tasks", fname), body)
+        sync_mod.write_text(os.path.join(tpl_dir, ".prettierignore"), "# template:sync\n.git/\ndist/\n")
+        sync_mod.write_text(
+            os.path.join(vault, ".prettierignore"),
+            "# template:sync\n.git/\n\n# template:sync:local:start\ntokens/*\n# template:sync:local:end\n",
+        )
+        sync_mod.write_text(
+            os.path.join(vault, "Makefile"),
+            ".POSIX:\n# template:sync\n# template:sync:local:start actions_repos\nACTIONS_REPOS = .\n# template:sync:local:end actions_repos\n",
+        )
+        os.chmod(os.path.join(vault, "Makefile"), 0o644)
+        sync_mod.sync_repo(shell_repo, tpl_dir, bootstrap=False, dry_run=False)
+        assert (os.stat(os.path.join(shell_repo, ".scripts", "tasks", "cli.py")).st_mode & 0o777) == 0o644
+        assert (os.stat(os.path.join(shell_repo, ".prettierignore")).st_mode & 0o777) == 0o644
+        assert "dist/" in sync_mod.read_text(os.path.join(shell_repo, ".prettierignore"))
+        sync_mod.sync_repo(vault, tpl_dir, bootstrap=False, dry_run=False)
+        v_pi = sync_mod.read_text(os.path.join(vault, ".prettierignore"))
+        assert "dist/" in v_pi and "tokens/*" in v_pi
+        assert (os.stat(os.path.join(vault, ".prettierignore")).st_mode & 0o777) == 0o600
+        assert (os.stat(os.path.join(vault, ".scripts", "tasks", "cli.py")).st_mode & 0o777) == 0o600
+        assert (os.stat(os.path.join(vault, "Makefile")).st_mode & 0o777) == 0o600
+        sync_mod.sync_repo(vault, tpl_dir, bootstrap=False, dry_run=False)
+        assert sync_mod.read_text(os.path.join(vault, ".prettierignore")) == v_pi
+
     print("OK: test-sync-template.py")
 
 

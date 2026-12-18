@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import io
 import os
 import shutil
 import stat
@@ -12,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -249,7 +250,8 @@ class TestSyntax(unittest.TestCase):
                 self.assertEqual(buckets["sh"], ["hook.sh"])
                 self.assertEqual(buckets["lua"], ["init.lua"])
                 self.assertEqual(syntax.run_syntax_checks(["ok.py", "hook.sh"]), 0)
-                self.assertNotEqual(syntax.run_syntax_checks(["bad.py"]), 0)
+                with redirect_stderr(io.StringIO()):
+                    self.assertNotEqual(syntax.run_syntax_checks(["bad.py"]), 0)
                 self.assertFalse((root / "__pycache__").exists())
 
 
@@ -326,11 +328,24 @@ class TestSelectiveTesting(unittest.TestCase):
                         0,
                     )
                 env_clean = {k: v for k, v in os.environ.items() if k != "SKIP_HOOK_TESTS"}
+                real_run = subprocess.run
+
+                def quiet_run(*args, **kwargs):
+                    """Forward subprocess.run while silencing expected failure output."""
+                    kwargs.setdefault("stdout", subprocess.DEVNULL)
+                    kwargs.setdefault("stderr", subprocess.DEVNULL)
+                    return real_run(*args, **kwargs)
+
                 with mock.patch.dict(os.environ, env_clean, clear=True):
-                    self.assertNotEqual(
-                        testing.run_selective_tests(["pkg/alpha.py"], ["pkg/alpha.py", "pkg/test_alpha.py"]),
-                        0,
-                    )
+                    with mock.patch.object(testing.subprocess, "run", side_effect=quiet_run):
+                        with redirect_stderr(io.StringIO()):
+                            self.assertNotEqual(
+                                testing.run_selective_tests(
+                                    ["pkg/alpha.py"],
+                                    ["pkg/alpha.py", "pkg/test_alpha.py"],
+                                ),
+                                0,
+                            )
 
 
 class TestShimsEndToEnd(unittest.TestCase):
@@ -376,7 +391,7 @@ class TestShimsEndToEnd(unittest.TestCase):
 
             marker.unlink()
             _git(repo, "commit", "--no-verify", "-q", "-m", "chore: initial import")
-            with _chdir(repo):
+            with _chdir(repo), redirect_stdout(io.StringIO()):
                 for gate in ("conflicts", "modes", "policy", "syntax"):
                     self.assertEqual(ci_gate.main([gate]), 0)
 

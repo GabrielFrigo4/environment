@@ -1,0 +1,17 @@
+# template:sync
+.git/
+.venv/
+.cache/
+node_modules/
+var/
+tmp/
+build/
+dist/
+
+# template:sync:local:start
+Setup/
+Shell/
+Profile/
+Vault/
+Editor/
+# template:sync:local:end

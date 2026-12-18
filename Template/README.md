@@ -16,8 +16,8 @@ O **{{PROJECT_NAME}}** é projetado sob os 22 princípios soberanos de engenhari
 
 - **Simplicidade Inerente:** Zero dependências desnecessárias; foco em código autoexplicativo e manutenível.
 - **Multi-SO por Padrão (7 Plataformas):** Nasce compatível _out-of-the-box_ com `Linux`, `FreeBSD`, `Windows`, `macOS`, `OpenBSD`, `NetBSD` e `illumos` (salvo especialização explícita).
-- **Quality Gates Nativos & Runtime Híbrido:** Shims Git POSIX `sh` finos (`.githooks/`) delegando para módulos compartilhados em Python `3.11+` stdlib (`.scripts/{lib,hooks}/`, fonte única com `ci.yml`), suíte de auditoria estática (`.scripts/audit/`) e camada _opt-in_ `.scripts/_compat.py` para aprimoramento progressivo por detecção de capacidades em tempo de execução (estilo `IFUNC`).
-- **Orquestração Padronizada:** Interface unificada e previsível através de `Makefile` POSIX silencioso.
+- **Quality Gates Nativos & Runtime Híbrido:** Shims Git POSIX `sh` finos (`.githooks/`) delegando para módulos compartilhados em Python `3.11+` stdlib (`.scripts/{lib,hooks,tasks}/`, fonte única com `ci.yml` e `Makefile`), suíte de auditoria estática (`.scripts/audit/`) e camada _opt-in_ `.scripts/_compat.py` para aprimoramento progressivo por detecção de capacidades em tempo de execução (estilo `IFUNC`).
+- **Orquestração Padronizada:** Interface unificada através de `Makefile` POSIX híbrido (`# template:sync`) com slots nomeados e entrypoint direto `py -3 -B .scripts/tasks` para Windows nativo sem `make`.
 
 ---
 
@@ -27,7 +27,7 @@ O **{{PROJECT_NAME}}** é projetado sob os 22 princípios soberanos de engenhari
 
 - Compilador ou runtime compatível com a stack do projeto.
 - Shell compatível com a matriz suportada (`zsh`, `bash`, FreeBSD `sh`, OpenBSD `ksh`).
-- Git (versão moderna).
+- Git (versão moderna) e Python `3.11+` para hooks, tarefas e auditorias.
 - [Prettier](https://prettier.io/) (opcional, para formatação de Markdown e configs).
 
 ### Primeiros Passos
@@ -38,6 +38,14 @@ make help
 make build
 make test
 make ci
+```
+
+No Windows nativo sem `make`:
+
+```sh
+py -3 -B .scripts/tasks hooks
+py -3 -B .scripts/tasks help
+py -3 -B .scripts/tasks test
 ```
 
 ---
@@ -51,10 +59,13 @@ O projeto adota a interface de comando padronizada do ecossistema:
     make build                  Compila os artefatos em bin/ ou dist/
     make dev                    Executa a aplicação em modo interativo
     make check                  Valida sintaxe e tipos estaticamente
-    make test                   Executa a suíte de testes automatizados
+    make test                   Executa a suíte de testes automatizados e doctests
+    make doctest                Executa doctests Python filtrados via AST
+    make audit                  Executa a suíte canônica de auditoria estática
     make format                 Formata o código e documentação
-    make prettier               Formata documentações Markdown com Prettier
-    make lint                   Valida padrões de código sem alterar arquivos
+    make prettier               Formata arquivos suportados com Prettier
+    make lint                   Valida formatação com Prettier sem alterar arquivos
+    make lint-format            Alias para lint (verificação Prettier)
     make hooks                  Configura e aplica permissões em .githooks/
     make ci                     Executa pipeline completa de validação local
     make clean                  Remove artefatos de build e arquivos temporários
@@ -74,10 +85,12 @@ O projeto adota a interface de comando padronizada do ecossistema:
 │   ├── audit/
 │   ├── hooks/
 │   ├── lib/
+│   ├── tasks/
 │   └── _compat.py
 ├── docs/
 ├── src/
 ├── tests/
+├── .prettierignore
 ├── AGENTS.md
 ├── CONTRIBUTING.md
 ├── Makefile
@@ -89,11 +102,11 @@ O projeto adota a interface de comando padronizada do ecossistema:
 
 - **`.agents/rules/`:** governança local e regras canônicas para agentes de IA (`clean-code`, `principles`).
 - **`.githooks/` e `.github/`:** shims POSIX `sh` finos (`pre-commit` com slot nomeado `post-checks`, `commit-msg`) e workflows do GitHub Actions.
-- **`.scripts/`:** auditoria estática (`audit/`), motor compartilhado de hooks e CI (`lib/`, `hooks/`), utilitários (`actions.py`, `ui.sh`) e `_compat.py` (fonte canônica _opt-in_ de compatibilidade `Python 3.11+` estilo `IFUNC`, propagada por `make sync-template` apenas onde o arquivo já existir com `# template:sync`).
-- **`tests/`:** suíte `unittest` local do `Template` (`test_hooks.py`, executada via `make test` e mantida fora da propagação).
+- **`.scripts/`:** auditoria estática (`audit/`), motor compartilhado de hooks, CI e tarefas (`lib/`, `hooks/`, `tasks/`), utilitários (`actions.py`, `ui.sh`) e `_compat.py` (fonte canônica _opt-in_ de compatibilidade `Python 3.11+` estilo `IFUNC`, propagada por `make sync-template` apenas onde o arquivo já existir com `# template:sync`).
+- **`tests/`:** suíte `unittest` local do `Template` (`test_hooks.py`, `test_tasks.py`, executada via `make test` e mantida fora da propagação).
 - **`docs/` e `src/`:** documentação técnica detalhada e código-fonte principal.
-- **`AGENTS.md`, `CONTRIBUTING.md` e `PRINCIPLES.md`:** briefing de IA, guia de contribuição e os 22 princípios soberanos.
-- **`Makefile`, `README.md`, `TODO.md` e `VERSION`:** orquestrador POSIX silencioso, portal inicial, roadmap e versão semântica.
+- **`.prettierignore`, `AGENTS.md`, `CONTRIBUTING.md` e `PRINCIPLES.md`:** exclusões base sincronizadas do Prettier, briefing de IA, guia de contribuição e os 22 princípios soberanos.
+- **`Makefile`, `README.md`, `TODO.md` e `VERSION`:** orquestrador POSIX silencioso híbrido (`# template:sync`), portal inicial, roadmap e versão semântica.
 
 ---
 

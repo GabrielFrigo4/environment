@@ -1,23 +1,47 @@
 .POSIX:
 .SILENT:
+# template:sync
 
 MAKEFLAGS += --no-print-directory -s
 
+# template:sync:local:start header
 # ----------------------------------------------------------------
 # Makefile: Universal Environment
 # ----------------------------------------------------------------
+# template:sync:local:end header
 
-.PHONY: actions actions-audit actions-logs actions-logs-all actions-rerun actions-cancel help status audit sync-docs sync-template scaffold pull update test fix-banners ci doctor clone hooks format prettier lint-format bench uped upgit strip install deploy bootstrap main clean
+PYTHON          ?= python3
+PY_ENV           = PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 PYTHONIOENCODING=utf-8 PYTHON_LAZY_IMPORTS=all
+PY               = $(PY_ENV) $(PYTHON) -B
+TASKS            = $(PY) .scripts/tasks
+UI               = sh .scripts/ui.sh
+DOCTEST_OPTIONAL = if [ "$$($(TASKS) check-py 2> "/dev/null" || true)" = "ok" ]; then $(TASKS) doctest; else $(UI) info "Python 3.11+ ausente; pulando doctests."; fi
 
-REPOS         = Setup Shell Vault Profile
-EDITORS       = Editor/Emacs Editor/Helix Editor/NeoVim Editor/Vim
-ALL_REPOS     = $(REPOS) $(EDITORS)
-ACTIONS_REPOS = . $(ALL_REPOS)
-UI            = sh .scripts/ui.sh
+LOCAL_PHONY      =
+ACTIONS_REPOS    = .
+HOOKS_REPOS      = .
+PRETTIER_REPOS   = .
+CLEAN_ARGS       =
+CLEAN_SUBDIRS    =
+FORMAT_DEPS      =
+
+# template:sync:local:start vars
+REPOS            = Setup Shell Vault Profile
+EDITORS          = Editor/Emacs Editor/Helix Editor/NeoVim Editor/Vim
+ALL_REPOS        = $(REPOS) $(EDITORS)
+ACTIONS_REPOS    = . $(ALL_REPOS)
+HOOKS_REPOS      = . Template $(ALL_REPOS)
+PRETTIER_REPOS   = . $(ALL_REPOS)
+CLEAN_SUBDIRS    = $(ALL_REPOS)
+LOCAL_PHONY      = status audit sync-docs sync-template scaffold pull update test fix-banners ci doctor clone bench uped upgit strip install deploy bootstrap main
+# template:sync:local:end vars
+
+.PHONY: help hooks format prettier lint lint-format doctest clean actions actions-audit actions-logs actions-logs-all actions-rerun actions-cancel $(LOCAL_PHONY)
 
 ### ================================
 ### HELP & DOCUMENTATION
 ### ================================
+# template:sync:local:start help
 help:
 	. ./.scripts/ui.sh; \
 	_ui_help_header "Universal Environment — Orquestrador Global do Ecossistema"; \
@@ -40,6 +64,7 @@ help:
 	_ui_help_cmd "doctor"           "Executa diagnóstico de saúde e sanity check pós-boot do sistema"; \
 	_ui_help_sec "Qualidade, Testes & CI:"; \
 	_ui_help_cmd "test"             "Valida sintaxe Zsh, Bash e POSIX em todos os scripts do ecossistema"; \
+	_ui_help_cmd "doctest"          "Executa doctests Python filtrados via AST"; \
 	_ui_help_cmd "audit"            "Executa suítes de auditoria estática e conformidade em todos os repos"; \
 	_ui_help_cmd "format"           "Formata recursivamente arquivos (MD, JSON, YAML, HTML, CSS) com Prettier"; \
 	_ui_help_cmd "prettier"         "Formata recursivamente arquivos com Prettier"; \
@@ -55,7 +80,57 @@ help:
 	_ui_help_sec "Manutenção & Limpeza:"; \
 	_ui_help_cmd "clean"            "Remove artefatos temporários, caches e ambientes virtuais (.venv)"; \
 	printf '\n'
+# template:sync:local:end help
 
+### ================================
+### SHARED TASKS & HOOKS
+### ================================
+hooks:
+	$(TASKS) hooks $(HOOKS_REPOS)
+
+doctest:
+	$(TASKS) doctest
+
+format: $(FORMAT_DEPS) prettier
+
+prettier:
+	$(TASKS) prettier $(PRETTIER_REPOS)
+
+lint:
+	$(TASKS) prettier --check $(PRETTIER_REPOS)
+
+lint-format: lint
+
+clean:
+	for _r in $(CLEAN_SUBDIRS) ""; do \
+		if [ -n "$$_r" ] && [ -e "$$_r/Makefile" ]; then \
+			(cd "$$_r" && $(MAKE) clean) 2> "/dev/null" || true; \
+		fi; \
+	done
+	$(TASKS) clean $(CLEAN_ARGS)
+
+### ================================
+### GITHUB ACTIONS CLI
+### ================================
+actions:
+	$(TASKS) actions summary $(ACTIONS_REPOS)
+
+actions-audit:
+	$(TASKS) actions audit $(ACTIONS_REPOS)
+
+actions-logs:
+	$(TASKS) actions logs-failed $(ACTIONS_REPOS)
+
+actions-logs-all:
+	$(TASKS) actions logs-all $(ACTIONS_REPOS)
+
+actions-rerun:
+	$(TASKS) actions rerun $(ACTIONS_REPOS)
+
+actions-cancel:
+	$(TASKS) actions cancel $(ACTIONS_REPOS)
+
+# template:sync:local:start local
 ### ================================
 ### REPOSITORIES ORCHESTRATION
 ### ================================
@@ -138,19 +213,6 @@ pull: main
 	fi
 
 ### ================================
-### GIT HOOKS & STATUS
-### ================================
-hooks:
-	$(UI) step "Configurando ganchos Git (.githooks) em todos os repositórios..."
-	chmod 0755 .githooks/* Template/.githooks/* Setup/.githooks/* Profile/.githooks/* Shell/.githooks/* Editor/*/.githooks/* 2> "/dev/null" || true
-	chmod 0700 Vault/.githooks/* 2> "/dev/null" || true
-	git config core.hooksPath .githooks 2> "/dev/null" || true
-	$(UI) ok "Environment: core.hooksPath -> .githooks"
-	for r in $(ALL_REPOS); do \
-		[ -e "$$r/.git" ] && git -C "$$r" config core.hooksPath .githooks && $(UI) ok "$$r: core.hooksPath -> .githooks"; \
-	done
-
-### ================================
 ### SYNCHRONIZATION & UPDATES
 ### ================================
 uped:
@@ -175,7 +237,7 @@ upgit:
 	$(UI) ok "Repositórios Git atualizados"
 
 sync-template:
-	PYTHONPYCACHEPREFIX="$${PYTHONPYCACHEPREFIX:-$$HOME/.cache/pycache}" PYTHONDONTWRITEBYTECODE=1 python3 .scripts/sync-template.py
+	$(PY) .scripts/sync-template.py
 
 sync-docs:
 	$(UI) step "Sincronizando documentação canônica do hub (ENVIRONMENT.md e PRINCIPLES.md)..."
@@ -213,7 +275,7 @@ scaffold:
 			rm -f ./init.sh; \
 		fi; \
 		chmod 0755 .githooks/* .scripts/audit/*.py .scripts/ui.sh 2> "/dev/null" || true; \
-		chmod 0644 *.md .editorconfig .gitattributes .prettierrc LICENSE 2> "/dev/null" || true; \
+		chmod 0644 *.md .editorconfig .gitattributes .prettierrc .prettierignore LICENSE 2> "/dev/null" || true; \
 		git config core.hooksPath .githooks > "/dev/null" 2>&1 || true \
 	); \
 	$(UI) ok "Repositório $${_name} scaffolded em $${_target}"
@@ -247,67 +309,13 @@ strip:
 ### ================================
 ### CODE QUALITY & AUDITING
 ### ================================
-prettier: format
-
-format:
-	$(UI) step "Formatando arquivos (MD, JSON, YAML, HTML, CSS) com Prettier recursivamente..."
-	if command -v prettier > "/dev/null" 2>&1; then \
-		find . -type f \( -name "*.md" -o -name "*.json" -o -name "*.jsonc" -o -name "*.yml" -o -name "*.yaml" -o -name "*.html" -o -name "*.css" \) \
-			-not -path "*/.git/*" -not -path "*/.venv/*" -not -path "*/node_modules/*" \
-			-not -path "*/var/*" -not -path "*/tmp/*" -not -path "*/build/*" -not -path "*/dist/*" \
-			-not -path "*/target/*" -not -path "*/.cache/*" -not -path "./Vault/*" \
-			-exec prettier --write {} +; \
-		if [ -d "Vault" ]; then \
-			(cd Vault && find . -type f \( -name "*.md" -o -name "*.json" -o -name "*.jsonc" -o -name "*.yml" -o -name "*.yaml" -o -name "*.html" -o -name "*.css" \) \
-				-not -path "*/.git/*" -exec prettier --write {} + 2> "/dev/null" || true); \
-		fi; \
-		$(UI) ok "Todos os arquivos formatados recursivamente"; \
-	elif command -v npx > "/dev/null" 2>&1; then \
-		find . -type f \( -name "*.md" -o -name "*.json" -o -name "*.jsonc" -o -name "*.yml" -o -name "*.yaml" -o -name "*.html" -o -name "*.css" \) \
-			-not -path "*/.git/*" -not -path "*/.venv/*" -not -path "*/node_modules/*" \
-			-not -path "*/var/*" -not -path "*/tmp/*" -not -path "*/build/*" -not -path "*/dist/*" \
-			-not -path "*/target/*" -not -path "*/.cache/*" -not -path "./Vault/*" \
-			-exec npx --yes prettier --write {} +; \
-		$(UI) ok "Todos os arquivos formatados recursivamente"; \
-	else \
-		$(UI) warn "Prettier não encontrado no PATH."; \
-	fi
-
-lint-format:
-	$(UI) step "Validando formatação (MD, JSON, YAML, HTML, CSS) com Prettier..."
-	if command -v prettier > "/dev/null" 2>&1; then \
-		find . -type f \( -name "*.md" -o -name "*.json" -o -name "*.jsonc" -o -name "*.yml" -o -name "*.yaml" -o -name "*.html" -o -name "*.css" \) \
-			-not -path "*/.git/*" -not -path "*/.venv/*" -not -path "*/node_modules/*" \
-			-not -path "*/var/*" -not -path "*/tmp/*" -not -path "*/build/*" -not -path "*/dist/*" \
-			-not -path "*/target/*" -not -path "*/.cache/*" -not -path "./Vault/*" \
-			-exec prettier --check {} +; \
-		if [ -d "Vault" ]; then \
-			(cd Vault && find . -type f \( -name "*.md" -o -name "*.json" -o -name "*.jsonc" -o -name "*.yml" -o -name "*.yaml" -o -name "*.html" -o -name "*.css" \) \
-				-not -path "*/.git/*" -exec prettier --check {} +); \
-		fi; \
-		$(UI) ok "Formatação 100% em conformidade"; \
-	elif command -v npx > "/dev/null" 2>&1; then \
-		find . -type f \( -name "*.md" -o -name "*.json" -o -name "*.jsonc" -o -name "*.yml" -o -name "*.yaml" -o -name "*.html" -o -name "*.css" \) \
-			-not -path "*/.git/*" -not -path "*/.venv/*" -not -path "*/node_modules/*" \
-			-not -path "*/var/*" -not -path "*/tmp/*" -not -path "*/build/*" -not -path "*/dist/*" \
-			-not -path "*/target/*" -not -path "*/.cache/*" -not -path "./Vault/*" \
-			-exec npx --yes prettier --check {} +; \
-		if [ -d "Vault" ]; then \
-			(cd Vault && find . -type f \( -name "*.md" -o -name "*.json" -o -name "*.jsonc" -o -name "*.yml" -o -name "*.yaml" -o -name "*.html" -o -name "*.css" \) \
-				-not -path "*/.git/*" -exec npx --yes prettier --check {} +); \
-		fi; \
-		$(UI) ok "Formatação 100% em conformidade"; \
-	else \
-		$(UI) info "Prettier não instalado; pulando validação."; \
-	fi
-
 audit:
 	_sh=$$(command -v bash 2> "/dev/null" || command -v zsh 2> "/dev/null" || echo sh); \
 	"$$_sh" -n environment.sh
 	$(UI) step "[1/7] Auditando Setup..."
-	PYTHONPYCACHEPREFIX="$${PYTHONPYCACHEPREFIX:-$$HOME/.cache/pycache}" PYTHONDONTWRITEBYTECODE=1 python3 Setup/.scripts/audit/all.py
+	$(PY) Setup/.scripts/audit/all.py
 	$(UI) step "[2/7] Auditando Profile..."
-	PYTHONPYCACHEPREFIX="$${PYTHONPYCACHEPREFIX:-$$HOME/.cache/pycache}" PYTHONDONTWRITEBYTECODE=1 python3 Profile/.scripts/audit/all.py
+	$(PY) Profile/.scripts/audit/all.py
 	$(UI) step "[3/7] Validando sintaxe do Shell..."
 	_sh=$$(command -v bash 2> "/dev/null" || command -v zsh 2> "/dev/null" || echo sh); \
 	find Shell -name "*.sh" -not -path "*/.git/*" -exec "$$_sh" -n {} +; \
@@ -330,37 +338,33 @@ audit:
 	(cd Editor/Vim && $(MAKE) test)
 	(cd Editor/Emacs && $(MAKE) test)
 	$(UI) step "[6/7] Auditando Template..."
-	PYTHONPYCACHEPREFIX="$${PYTHONPYCACHEPREFIX:-$$HOME/.cache/pycache}" PYTHONDONTWRITEBYTECODE=1 python3 Template/.scripts/audit/all.py
+	$(PY) Template/.scripts/audit/all.py
 	$(UI) step "[7/7] Auditando skills, rules e AGENTS.md em todo o ecossistema..."
 	for _r in . Shell Vault Editor/Emacs Editor/Helix Editor/NeoVim Editor/Vim; do \
 		if [ -d "$$_r" ]; then \
-			PYTHONDONTWRITEBYTECODE=1 python3 -B Template/.scripts/audit/skills.py --root "$$_r" || exit 1; \
+			$(PY) Template/.scripts/audit/skills.py --root "$$_r" || exit 1; \
 		fi; \
 	done
-	$(UI) sub "[Trava] Verificando ausência de __pycache__ e *.pyc na árvore..."
-	_py_junk="$$(find . -not -path "*/.git/*" \( -type d -name "__pycache__" -o -type f -name "*.py[cod]" \))"; \
-	if [ -n "$$_py_junk" ]; then \
-		$(UI) err "Arquivos __pycache__ ou *.py[cod] encontrados no repositório!"; \
-		printf '%s\n' "$$_py_junk"; \
-		exit 1; \
-	fi
+	$(UI) sub "[Trava] Verificando ausência de __pycache__ e *.py[cod] na árvore..."
+	$(TASKS) check-bytecode
 	$(UI) ok "Todas as auditorias estáticas aprovadas"
 
 test:
 	$(UI) step "Testando sintaxe de scripts do ecossistema..."
 	_sh=$$(command -v bash 2> "/dev/null" || command -v zsh 2> "/dev/null" || echo sh); \
 	for dir in Setup Vault Profile Editor; do \
-		[ -d "$$dir" ] && find "$$dir" -name "*.sh" -not -path "*/.git/*" -exec "$$_sh" -n {} +; \
+		if [ -d "$$dir" ]; then find "$$dir" -name "*.sh" -not -path "*/.git/*" -exec "$$_sh" -n {} +; fi; \
 	done
-	PYTHONPYCACHEPREFIX="$${PYTHONPYCACHEPREFIX:-$$HOME/.cache/pycache}" PYTHONDONTWRITEBYTECODE=1 python3 .scripts/test-sync-template.py
+	$(PY) .scripts/test-sync-template.py
 	if [ -d "Template/tests" ]; then (cd Template && $(MAKE) test); fi
-	[ -d "Shell" ] && (cd Shell && $(MAKE) test)
+	$(DOCTEST_OPTIONAL)
+	if [ -d "Shell" ]; then (cd Shell && $(MAKE) test); fi
 	$(UI) ok "Sintaxe de todos os scripts validada"
 
 fix-banners:
 	$(UI) step "Normalizando réguas de banners em Setup e Profile..."
-	PYTHONPYCACHEPREFIX="$${PYTHONPYCACHEPREFIX:-$$HOME/.cache/pycache}" PYTHONDONTWRITEBYTECODE=1 python3 Setup/.scripts/audit/banners.py --fix
-	PYTHONPYCACHEPREFIX="$${PYTHONPYCACHEPREFIX:-$$HOME/.cache/pycache}" PYTHONDONTWRITEBYTECODE=1 python3 Profile/.scripts/audit/banners.py --fix
+	$(PY) Setup/.scripts/audit/banners.py --fix
+	$(PY) Profile/.scripts/audit/banners.py --fix
 	$(UI) ok "Réguas de banners normalizadas"
 
 bench:
@@ -373,41 +377,4 @@ ci: test audit lint-format
 	$(UI) step "Medindo benchmark de inicialização do Shell..."
 	(cd Shell && sh .githooks/pre-commit)
 	$(UI) ok "Ecossistema 100% pronto para produção e commits"
-
-### ================================
-### GITHUB ACTIONS CLI
-### ================================
-actions:
-	PYTHONDONTWRITEBYTECODE=1 python3 .scripts/actions.py summary $(ACTIONS_REPOS)
-
-actions-audit:
-	PYTHONDONTWRITEBYTECODE=1 python3 .scripts/actions.py audit $(ACTIONS_REPOS)
-
-actions-logs:
-	PYTHONDONTWRITEBYTECODE=1 python3 .scripts/actions.py logs-failed $(ACTIONS_REPOS)
-
-actions-logs-all:
-	PYTHONDONTWRITEBYTECODE=1 python3 .scripts/actions.py logs-all $(ACTIONS_REPOS)
-
-actions-rerun:
-	PYTHONDONTWRITEBYTECODE=1 python3 .scripts/actions.py rerun $(ACTIONS_REPOS)
-
-actions-cancel:
-	PYTHONDONTWRITEBYTECODE=1 python3 .scripts/actions.py cancel $(ACTIONS_REPOS)
-
-### ================================
-### CLEANUP
-### ================================
-clean:
-	$(UI) step "Limpando artefatos, caches e ambientes virtuais no Environment..."
-	for r in $(ALL_REPOS); do \
-		if [ -e "$$r/Makefile" ]; then \
-			(cd "$$r" && $(MAKE) clean) 2> "/dev/null" || true; \
-		fi; \
-	done
-	rm -rf .venv
-	find . -type d -name "__pycache__" -exec rm -rf {} + 2> "/dev/null" || true
-	find . -type d -name ".pytest_cache" -exec rm -rf {} + 2> "/dev/null" || true
-	find . -type d -name ".ruff_cache" -exec rm -rf {} + 2> "/dev/null" || true
-	find . -type d -name ".mypy_cache" -exec rm -rf {} + 2> "/dev/null" || true
-	$(UI) ok "Limpeza do Environment concluída"
+# template:sync:local:end local
