@@ -16,7 +16,7 @@ O **{{PROJECT_NAME}}** é projetado sob os 22 princípios soberanos de engenhari
 
 - **Simplicidade Inerente:** Zero dependências desnecessárias; foco em código autoexplicativo e manutenível.
 - **Multi-SO por Padrão (7 Plataformas):** Nasce compatível _out-of-the-box_ com `Linux`, `FreeBSD`, `Windows`, `macOS`, `OpenBSD`, `NetBSD` e `illumos` (salvo especialização explícita).
-- **Quality Gates Nativos & Runtime Híbrido:** Shims Git POSIX `sh` finos (`.githooks/`) delegando para módulos compartilhados em Python `3.11+` stdlib (`.scripts/{lib,hooks,tasks}/`, fonte única com `ci.yml` e `Makefile`), suíte de auditoria estática (`.scripts/audit/`) e camada _opt-in_ `.scripts/_compat.py` para aprimoramento progressivo por detecção de capacidades em tempo de execução (estilo `IFUNC`).
+- **Quality Gates Nativos & Runtime Híbrido:** Shims Git POSIX `sh` finos (`.githooks/`) delegando para módulos compartilhados em Python `3.11+` stdlib (`.scripts/{lib,hooks,tasks}/`, fonte única com `ci.yml` e `Makefile`), suíte de auditoria estática (`.scripts/audit/`) e camadas _opt-in_ `.scripts/_compat.py` e `.scripts/_ui.py` para aprimoramento progressivo por detecção de capacidades em tempo de execução (estilo `IFUNC`).
 - **Orquestração Padronizada:** Interface unificada através de `Makefile` POSIX híbrido (`# template:sync`) com slots nomeados e entrypoint direto `py -3 -B .scripts/tasks` para Windows nativo sem `make`.
 
 ---
@@ -86,7 +86,8 @@ O projeto adota a interface de comando padronizada do ecossistema:
 │   ├── hooks/
 │   ├── lib/
 │   ├── tasks/
-│   └── _compat.py
+│   ├── _compat.py
+│   └── _ui.py
 ├── docs/
 ├── src/
 ├── tests/
@@ -102,8 +103,8 @@ O projeto adota a interface de comando padronizada do ecossistema:
 
 - **`.agents/rules/`:** governança local e regras canônicas para agentes de IA (`clean-code`, `principles`).
 - **`.githooks/` e `.github/`:** shims POSIX `sh` finos (`pre-commit` com slot nomeado `post-checks`, `commit-msg`) e workflows do GitHub Actions.
-- **`.scripts/`:** auditoria estática (`audit/`), motor compartilhado de hooks, CI e tarefas (`lib/`, `hooks/`, `tasks/`), utilitários (`actions.py`, `ui.sh`) e `_compat.py` (fonte canônica _opt-in_ de compatibilidade `Python 3.11+` estilo `IFUNC`, propagada por `make sync-template` apenas onde o arquivo já existir com `# template:sync`).
-- **`tests/`:** suíte `unittest` local do `Template` (`test_hooks.py`, `test_tasks.py`, executada via `make test` e mantida fora da propagação).
+- **`.scripts/`:** auditoria estática (`audit/`), motor compartilhado de hooks, CI e tarefas (`lib/`, `hooks/`, `tasks/`), utilitários (`actions.py`, `ui.sh`) `_compat.py` (compatibilidade `Python 3.11+` estilo `IFUNC`) e `_ui.py` (motor de UI semântica em 3 níveis e lookup canônico `os_icon`, ambos propagados em modo _opt-in_ por `make sync-template` apenas onde já existirem com `# template:sync`).
+- **`tests/`:** suíte `unittest` local do `Template` (`test_hooks.py`, `test_tasks.py`, `test_ui.py`, executada via `make test` e mantida fora da propagação).
 - **`docs/` e `src/`:** documentação técnica detalhada e código-fonte principal.
 - **`.prettierignore`, `AGENTS.md`, `CONTRIBUTING.md` e `PRINCIPLES.md`:** exclusões base sincronizadas do Prettier, briefing de IA, guia de contribuição e os 22 princípios soberanos.
 - **`Makefile`, `README.md`, `TODO.md` e `VERSION`:** orquestrador POSIX silencioso híbrido (`# template:sync`), portal inicial, roadmap e versão semântica.

@@ -183,6 +183,23 @@ def test_core_sync_and_opt_in() -> None:
         assert sync_mod.read_text(v_compat) == compat_v2
         assert (os.stat(v_compat).st_mode & 0o777) == 0o600
 
+        ui_v2 = "# template:sync\nDEFAULT_OS_ICON = \"\\ue8cc\"\n"
+        sync_mod.write_text(os.path.join(tpl_dir, ".scripts", "_ui.py"), ui_v2)
+        sync_mod.sync_repo(repo, tpl_dir, bootstrap=True, dry_run=False)
+        assert not os.path.exists(os.path.join(repo, "library", "_ui.py"))
+        assert not os.path.exists(os.path.join(repo, "common", "vm", "_ui.py"))
+        sh_ui = os.path.join(shell_repo, "library", "_ui.py")
+        sync_mod.write_text(sh_ui, "# template:sync\nDEFAULT_OS_ICON = \"old\"\n")
+        assert "library/_ui.py" in sync_mod.sync_repo(shell_repo, tpl_dir, dry_run=True)
+        sync_mod.sync_repo(shell_repo, tpl_dir, dry_run=False)
+        assert sync_mod.read_text(sh_ui) == ui_v2
+        assert (os.stat(sh_ui).st_mode & 0o777) == 0o644
+        vm_ui = os.path.join(setup_repo, "common", "vm", "_ui.py")
+        sync_mod.write_text(vm_ui, "# template:sync\nDEFAULT_OS_ICON = \"old\"\n")
+        sync_mod.sync_repo(setup_repo, tpl_dir, dry_run=False)
+        assert sync_mod.read_text(vm_ui) == ui_v2
+        assert (os.stat(vm_ui).st_mode & 0o777) == 0o644
+
         for pkg, fname, body in (
             ("lib", "__init__.py", "# template:sync\nMIN_PYTHON = (3, 11)\n"),
             ("lib", "policy.py", "# template:sync\nPOLICY_V = 2\n"),

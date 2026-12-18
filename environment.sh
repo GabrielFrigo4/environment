@@ -28,21 +28,8 @@ _self_heal_perms
 ### ================================
 ### SEMANTIC UI EMISSION
 ### ================================
-_e=$'\e'
-_ui_reset="${_e}[0m"
-_ui_cyan="${_e}[1;36m"
-_ui_green="${_e}[1;32m"
-_ui_yellow="${_e}[1;33m"
-_ui_red="${_e}[1;31m"
-_ui_magenta="${_e}[1;35m"
-
-_ui_has_color() { [ -t 1 ] && [ "${TERM:-}" != "dumb" ] && [ -n "${TERM:-}" ]; }
-_ui_step() { _ui_has_color && printf "%s==>%s %s\n" "${_ui_cyan}" "${_ui_reset}" "$*" || printf "==> %s\n" "$*"; }
-_ui_sub()  { _ui_has_color && printf "%s  ↳%s %s\n" "${_ui_cyan}" "${_ui_reset}" "$*" || printf "  -> %s\n" "$*"; }
-_ui_ok()   { _ui_has_color && printf "%s  ✅%s %s\n" "${_ui_green}" "${_ui_reset}" "$*" || printf "  OK %s\n" "$*"; }
-_ui_warn() { _ui_has_color && printf "%s  ⚠️ %s %s\n" "${_ui_yellow}" "${_ui_reset}" "$*" || printf "  WARN %s\n" "$*"; }
-_ui_err()  { [ -t 2 ] && printf "%s  ❌%s %s\n" "${_ui_red}" "${_ui_reset}" "$*" >&2 || printf "  FAIL %s\n" "$*" >&2; }
-_ui_info() { _ui_has_color && printf "%s  ℹ️ %s %s\n" "${_ui_magenta}" "${_ui_reset}" "$*" || printf "  INFO %s\n" "$*"; }
+# shellcheck source=.scripts/ui.sh disable=SC1091
+. "${_ENV_ROOT}/.scripts/ui.sh"
 
 ### ================================
 ### PERMISSION RECOVERY

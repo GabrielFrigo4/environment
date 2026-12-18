@@ -24,6 +24,8 @@ HUB_MARKERS = (".gitmodules", ".template-hub")
 OPT_IN_MAPPED = (
     (".scripts/_compat.py", "library/_compat.py", 0o644),
     (".scripts/_compat.py", "common/vm/_compat.py", 0o644),
+    (".scripts/_ui.py", "library/_ui.py", 0o644),
+    (".scripts/_ui.py", "common/vm/_ui.py", 0o644),
 )
 SYNC_SCRIPT_PACKAGES = ("lib", "hooks", "tasks")
 BYTECODE_SUFFIXES = (".pyc", ".pyo", ".pyd")
