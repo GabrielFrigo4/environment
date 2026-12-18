@@ -33,7 +33,7 @@ ACTIONS_REPOS    = . $(ALL_REPOS)
 HOOKS_REPOS      = . Template $(ALL_REPOS)
 PRETTIER_REPOS   = . $(ALL_REPOS)
 CLEAN_SUBDIRS    = $(ALL_REPOS)
-LOCAL_PHONY      = status audit sync-docs sync-template scaffold pull update test fix-banners ci doctor clone bench uped upgit strip install deploy bootstrap main
+LOCAL_PHONY      = status audit sync-docs sync-template sync-template-check scaffold pull update test fix-banners ci doctor clone bench uped upgit strip install deploy bootstrap main
 # template:sync:local:end vars
 
 .PHONY: help hooks format prettier lint lint-format doctest clean actions actions-audit actions-logs actions-logs-all actions-rerun actions-cancel $(LOCAL_PHONY)
@@ -52,7 +52,8 @@ help:
 	_ui_help_cmd "install"          "Clona e instala todos os repositórios em suas posições canônicas no SO"; \
 	_ui_help_cmd "update"           "Atualiza todas as instalações soberanas no SO (Shell, Profile, Vault, Editores)"; \
 	_ui_help_cmd "sync-docs"        "Propaga ENVIRONMENT.md e PRINCIPLES.md canônicos para os submódulos"; \
-	_ui_help_cmd "sync-template"    "Propaga Template estático, githooks e auditoria aos repositórios"; \
+	_ui_help_cmd "sync-template"    "Propaga Template estático, githooks e auditoria aos repositórios (ONLY=...)"; \
+	_ui_help_cmd "sync-template-check" "Verifica drift do hub e submódulos em relação ao Template"; \
 	_ui_help_cmd "scaffold"         "Gera novo repositório a partir de Template (DIR=... NAME=... DESC=...)"; \
 	_ui_help_cmd "uped"             "Atualiza os 4 repositórios da Suíte de Editores com o upstream"; \
 	_ui_help_cmd "upgit"            "Atualiza todos os repositórios Git encontrados recursivamente"; \
@@ -237,7 +238,18 @@ upgit:
 	$(UI) ok "Repositórios Git atualizados"
 
 sync-template:
-	$(PY) .scripts/sync-template.py
+	if [ -n "$(ONLY)" ]; then \
+		$(PY) .scripts/sync-template.py --only "$(ONLY)"; \
+	else \
+		$(PY) .scripts/sync-template.py; \
+	fi
+
+sync-template-check:
+	if [ -n "$(ONLY)" ]; then \
+		$(PY) .scripts/sync-template.py --check --workspace-root . --only "$(ONLY)"; \
+	else \
+		$(PY) .scripts/sync-template.py --check --workspace-root .; \
+	fi
 
 sync-docs:
 	$(UI) step "Sincronizando documentação canônica do hub (ENVIRONMENT.md e PRINCIPLES.md)..."
@@ -345,6 +357,8 @@ audit:
 			$(PY) Template/.scripts/audit/skills.py --root "$$_r" || exit 1; \
 		fi; \
 	done
+	$(UI) sub "[Trava] Verificando drift de arquivos sincronizados com Template..."
+	$(MAKE) sync-template-check
 	$(UI) sub "[Trava] Verificando ausência de __pycache__ e *.py[cod] na árvore..."
 	$(TASKS) check-bytecode
 	$(UI) ok "Todas as auditorias estáticas aprovadas"

@@ -31,7 +31,7 @@ jobs:
                   sudo apt install -y zsh fish
 
             - name: Validate Makefile Dry-Run
-              run: make -n help status test audit hooks clean
+              run: make -n help status test audit sync-template sync-template-check hooks clean
 
             - name: Run Ecosystem Syntax Tests
               run: make test

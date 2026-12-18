@@ -29,12 +29,12 @@
 
 ## Comandos do Hub
 
-| Comando                                 | Finalidade                                                  |
-| :-------------------------------------- | :---------------------------------------------------------- |
-| `make status` / `make pull`             | Status unificado e atualização de todos os repos            |
-| `make sync-docs` / `make sync-template` | Propaga docs canônicos e arquivos de `Template/`            |
-| `make test` / `make audit` / `make ci`  | Testes, auditorias (incluindo skills/rules) e gate completo |
-| `make install` / `make update`          | Instala ou atualiza runtimes soberanos no SO                |
+| Comando                                 | Finalidade                                                                |
+| :-------------------------------------- | :------------------------------------------------------------------------ |
+| `make status` / `make pull`             | Status unificado e atualização de todos os repos                          |
+| `make sync-docs` / `make sync-template` | Propaga docs canônicos e `Template/` (`sync-template-check` audita drift) |
+| `make test` / `make audit` / `make ci`  | Testes, auditorias (incluindo skills/rules) e gate completo               |
+| `make install` / `make update`          | Instala ou atualiza runtimes soberanos no SO                              |
 
 ## Referências
 
