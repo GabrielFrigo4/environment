@@ -141,7 +141,7 @@ _env_update() {
 	_ui_step "Atualizando ecossistema soberano no sistema operacional..."
 	_fix_shell_perms
 
-	_stp="$(_find_repo "${HOME}/.local/share/setup" "${HOME}/.config/setup" "${HOME}/.setup" "/usr/local/share/setup" || true)"
+	_stp="$(_find_repo "/usr/local/share/setup" "${HOME}/.local/share/setup" "${HOME}/.config/setup" "${HOME}/.setup" || true)"
 	if [ -n "${_stp}" ]; then
 		_ui_step "Atualizando Universal Setup em ${_stp}..."
 		git -C "${_stp}" pull --ff-only 2> "/dev/null" || git -C "${_stp}" pull || _ui_warn "Setup: git pull falhou."
@@ -190,84 +190,11 @@ _env_update() {
 }
 
 _env_install_sovereign() {
-	_ui_step "Instalando ecossistema nas posições canônicas do sistema..."
-
-	_setup_target="${HOME}/.local/share/setup"
-	if [ ! -d "${_setup_target}/.git" ]; then
-		_ui_step "Clonando Universal Setup em ${_setup_target}..."
-		mkdir -p "${HOME}/.local/share"
-		_clone_repo "GabrielFrigo4/setup" "${_setup_target}" "git@github.com:GabrielFrigo4/setup.git" || _ui_warn "Setup clone falhou."
-		chmod 0755 "${_setup_target}/setup.sh" "${_setup_target}/bootstrap.sh" "${_setup_target}/.githooks/"* 2> "/dev/null" || true
-	else
-		_ui_info "Setup já presente em ${_setup_target}."
+	if [ -f "${_ENV_ROOT}/install.sh" ]; then
+		exec sh "${_ENV_ROOT}/install.sh" "$@"
 	fi
-
-	_shell_target="/usr/local/share/shell"
-	if [ ! -d "${_shell_target}/.git" ]; then
-		if [ -w "/usr/local/share" ] || [ "$(id -u)" -eq 0 ]; then
-			mkdir -p "/usr/local/share" 2> "/dev/null" || true
-			_ui_step "Clonando Universal Shell em ${_shell_target}..."
-			_clone_repo "GabrielFrigo4/shell" "${_shell_target}" "git@github.com:GabrielFrigo4/shell.git"
-		elif [ -n "${ELEVATE}" ]; then
-			${ELEVATE} mkdir -p "/usr/local/share" 2> "/dev/null" || true
-			_ui_step "Clonando Universal Shell em ${_shell_target} via ${ELEVATE}..."
-			${ELEVATE} git clone "https://github.com/GabrielFrigo4/shell.git" "${_shell_target}"
-		else
-			_shell_target="${HOME}/.local/share/shell"
-			if [ ! -d "${_shell_target}/.git" ]; then
-				_ui_step "Clonando Universal Shell em ${_shell_target} (rootless)..."
-				mkdir -p "${HOME}/.local/share"
-				_clone_repo "GabrielFrigo4/shell" "${_shell_target}" "git@github.com:GabrielFrigo4/shell.git"
-			fi
-		fi
-	fi
-	_fix_shell_perms
-	[ -d "${_shell_target}/.git" ] && _ui_info "Shell configurado em ${_shell_target}."
-
-	if [ -f "${_shell_target}/install.sh" ]; then
-		_ui_step "Executando instalador soberano do Shell..."
-		sh "${_shell_target}/install.sh" --pure
-	fi
-
-	_profile_target="${HOME}/.local/share/profile"
-	if [ ! -d "${_profile_target}/.git" ]; then
-		_ui_step "Clonando Profile em ${_profile_target}..."
-		mkdir -p "${HOME}/.local/share" && _clone_repo "GabrielFrigo4/profile" "${_profile_target}" "git@github.com:GabrielFrigo4/profile.git"
-	else
-		_ui_info "Profile já presente em ${_profile_target}."
-	fi
-
-	_vault_target="${HOME}/.local/share/vault"
-	if [ ! -d "${_vault_target}/.git" ]; then
-		_ui_step "Clonando Vault em ${_vault_target}..."
-		mkdir -p "${HOME}/.local/share"
-		_clone_repo "GabrielFrigo4/vault" "${_vault_target}" "git@github.com:GabrielFrigo4/vault.git" 2> "/dev/null" || _ui_warn "Vault clone falhou. Verifique autenticação gh ou chave SSH."
-	else
-		_ui_info "Vault já presente em ${_vault_target}."
-	fi
-	if [ -d "${_vault_target}" ]; then
-		chmod 0700 "${_vault_target}" 2> "/dev/null" || true
-		[ -f "${_vault_target}/vault.sh" ] && sh "${_vault_target}/vault.sh" perms > "/dev/null" 2>&1 || true
-	fi
-
-	for _ed in "emacs:${HOME}/.emacs.d:GabrielFrigo4/emacs" "helix:${HOME}/.config/helix:GabrielFrigo4/helix" "nvim:${HOME}/.config/nvim:GabrielFrigo4/neovim" "vim:${HOME}/.vim:GabrielFrigo4/vim"; do
-		_repo="${_ed%%:*}"; _rest="${_ed#*:}"; _dest="${_rest%%:*}"; _slug="${_rest##*:}"
-		if [ ! -d "${_dest}/.git" ]; then
-			mkdir -p "$(dirname "${_dest}")"
-			_ui_step "Clonando ${_repo} em ${_dest}..."
-			_clone_repo "${_slug}" "${_dest}" "git@github.com:${_slug}.git" || true
-		else
-			_ui_info "${_repo} já presente em ${_dest}."
-		fi
-	done
-
-	if [ -f "${HOME}/.vim/vimrc" ] && [ ! -e "${HOME}/.vimrc" ]; then
-		ln -sf "${HOME}/.vim/vimrc" "${HOME}/.vimrc" 2> "/dev/null" || true
-	fi
-
-	[ -f "${_profile_target}/profile.sh" ] && _ui_step "Disparando sincronização do Profile..." && sh "${_profile_target}/profile.sh" sync
-
-	_ui_ok "Instalação e clones soberanos configurados com sucesso!"
+	_ui_err "Instalador universal não encontrado em ${_ENV_ROOT}/install.sh."
+	exit 1
 }
 
 ### ================================
@@ -281,7 +208,7 @@ case "${_cmd}" in
 	test)   _env_test ;;
 	audit)  _env_audit ;;
 	doctor) _env_doctor ;;
-	install|bootstrap|clone) _env_install_sovereign ;;
+	install|bootstrap|clone) _env_install_sovereign "$@" ;;
 	status) _env_status ;;
 	help|-h|--help) _env_help ;;
 	*)
