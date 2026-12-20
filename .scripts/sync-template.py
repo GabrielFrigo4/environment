@@ -359,7 +359,7 @@ def sync_repo(
     """
     repo_name = os.path.basename(os.path.abspath(repo_dir))
     is_hub = is_hub_repo(repo_dir)
-    is_vault = repo_name == "Vault"
+    is_vault = repo_name == "Vault" or os.path.isfile(os.path.join(repo_dir, ".template-restricted"))
     hook_mode = 0o700 if is_vault else 0o755
     cfg_mode = 0o600 if is_vault else 0o644
     changed: list[str] = []
@@ -374,6 +374,8 @@ def sync_repo(
         (".github/workflows/ci.yml", True),
         (".scripts/actions.py", True),
         (".scripts/ui.sh", True),
+        (".scripts/_compat.py", True),
+        (".scripts/_ui.py", True),
         (".editorconfig", True),
         (".gitattributes", True),
         (".gitignore", False),
@@ -556,9 +558,7 @@ def build_parser() -> argparse.ArgumentParser:
     """
     env_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     default_template = os.environ.get("TEMPLATE_DIR", os.path.join(env_root, "Template"))
-    default_workspace = os.environ.get(
-        "WORKSPACE_ROOT", os.path.abspath(os.path.join(env_root, ".."))
-    )
+    default_workspace = os.environ.get("WORKSPACE_ROOT", env_root)
     parser = argparse.ArgumentParser(
         prog="sync-template.py",
         description="Synchronize or drift-check Git repositories against Template/.",
@@ -596,6 +596,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Imply --dry-run and exit with status 1 when any managed file drifts.",
     )
+    parser.add_argument(
+        "--allow-empty",
+        action="store_true",
+        help="Allow zero discovered repositories without failing under --check.",
+    )
     return parser
 
 
@@ -632,6 +637,13 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 2
+
+    if not repos and args.check and not args.allow_empty:
+        print(
+            f"[ERRO] Nenhum repositório Git encontrado em {workspace_root} (use --allow-empty para permitir).",
+            file=sys.stderr,
+        )
+        return 2
 
     if args.check:
         tag = "DRIFT"

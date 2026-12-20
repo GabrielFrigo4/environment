@@ -239,9 +239,9 @@ upgit:
 
 sync-template:
 	if [ -n "$(ONLY)" ]; then \
-		$(PY) .scripts/sync-template.py --only "$(ONLY)"; \
+		$(PY) .scripts/sync-template.py --workspace-root . --only "$(ONLY)"; \
 	else \
-		$(PY) .scripts/sync-template.py; \
+		$(PY) .scripts/sync-template.py --workspace-root .; \
 	fi
 
 sync-template-check:
