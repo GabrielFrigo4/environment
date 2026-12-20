@@ -170,7 +170,8 @@ if [ "${_opt_yes}" -eq 0 ] && [ "${_opt_explicit}" -eq 0 ] && [ -r "/dev/tty" ];
 		[nN]*) _opt_setup=0; _opt_recipe="" ;;
 		*)
 			_opt_setup=1
-			printf '  Receita (Enter = nenhuma | número, nome ou CSV ex: base,dev):\n' >&2
+			printf '  Receita (número, nome ou CSV ex: base,dev):\n' >&2
+			printf '    Padrão:      0) %-15s\n' "nenhuma (padrão)" >&2
 			if [ "${_virt_ctx}" = "container" ]; then
 				printf '    Base:        1) %-15s  2) %-15s\n' "base" "server" >&2
 				printf '    Derivadas:   3) %-15s  4) %-15s  5) %-15s\n' "dev" "icpc" "contest" >&2
@@ -186,7 +187,7 @@ if [ "${_opt_yes}" -eq 0 ] && [ "${_opt_explicit}" -eq 0 ] && [ -r "/dev/tty" ];
 				printf '                 7) %-15s  8) %-15s  9) %-15s\n' "ai" "security" "workspace" >&2
 				printf '                10) %-15s\n' "virtualization" >&2
 			fi
-			_r="$(_read_tty "  ↳ Receita [nenhuma]: " "nenhuma")"
+			_r="$(_read_tty "  ↳ Receita [0]: " "0")"
 			if _rn="$(_normalize_recipe "${_r}" "${_virt_ctx}")"; then
 				_opt_recipe="${_rn}"
 			else
@@ -323,7 +324,10 @@ fi
 if [ "${_opt_profile}" -eq 1 ]; then
 	_say "Sincronizando Profile em ${_profile_dir}..."
 	_sync_repo "GabrielFrigo4/profile" "${_profile_dir}" 0
-	[ -f "${_profile_dir}/profile.sh" ] && sh "${_profile_dir}/profile.sh" sync
+	_prof_flags=""
+	if [ "${_virt_ctx}" = "container" ]; then _prof_flags="--headless"; fi
+	case ",${_opt_recipe}," in *,server,*) _prof_flags="--headless" ;; *,desktop,*) _prof_flags="" ;; esac
+	[ -f "${_profile_dir}/profile.sh" ] && sh "${_profile_dir}/profile.sh" sync ${_prof_flags}
 fi
 
 if [ "${_opt_vault}" -eq 1 ]; then
