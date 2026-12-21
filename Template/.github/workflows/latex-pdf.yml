@@ -38,6 +38,9 @@ concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
 
+permissions:
+    contents: read
+
 env:
     FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
@@ -45,9 +48,10 @@ jobs:
     build-latex:
         name: 📄 Compile LaTeX PDFs
         runs-on: ubuntu-latest
+        timeout-minutes: 20
 
         steps:
-            - name: Checkout Repository
+            - name: Checkout Code
               uses: actions/checkout@v7
 
             - name: Setup Python
