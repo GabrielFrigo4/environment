@@ -101,3 +101,7 @@ vgcore.*
 *.asc
 id_rsa*
 id_ed25519*
+
+# template:sync:local:start environment
+Vault/
+# template:sync:local:end environment
