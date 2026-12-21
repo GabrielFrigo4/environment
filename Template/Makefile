@@ -150,12 +150,7 @@ check:
 	$(UI) ok "Validação estática aprovada"
 
 test:
-	$(UI) step "Executando suíte de testes..."
-	if [ -d "tests" ] && [ "$$($(TASKS) check-py 2> "/dev/null" || true)" = "ok" ]; then \
-		$(PY) -m unittest discover -s tests -p "test_*.py" -v; \
-	fi
-	$(DOCTEST_OPTIONAL)
-	$(UI) ok "Todos os testes aprovados"
+	$(TASKS) test
 
 audit:
 	$(TASKS) audit
