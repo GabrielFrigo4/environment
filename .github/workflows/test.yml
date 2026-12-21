@@ -11,6 +11,9 @@ concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
 
+permissions:
+    contents: read
+
 env:
     FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
@@ -18,9 +21,10 @@ jobs:
     environment-suite:
         name: 🏛️ Universal Environment Tests & Audits
         runs-on: ubuntu-latest
+        timeout-minutes: 15
 
         steps:
-            - name: Checkout Repository & Submodules
+            - name: Checkout Code & Submodules
               uses: actions/checkout@v7
               with:
                   submodules: recursive
