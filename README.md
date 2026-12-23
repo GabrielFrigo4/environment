@@ -101,6 +101,17 @@ Todo componente deste ecossistema (`Shell`, `Setup`, `Profile`, `Vault`, `Templa
 
 ## 🚀 Instalação Rápida & Autonomia Reentrante
 
+### ⚡ One-Liner Oficial (`env.gabrielfrigo.dev.br`)
+
+```sh
+curl -fsSL https://env.gabrielfrigo.dev.br | sh   # Linux / macOS / BSD / illumos
+fetch -o - https://env.gabrielfrigo.dev.br | sh   # FreeBSD base (sem curl)
+```
+
+```powershell
+irm https://env.gabrielfrigo.dev.br/win | iex    # Windows (PowerShell)
+```
+
 ### 🗺️ Matriz Global de Caminhos e Resolução do Ecossistema
 
 | Localização Canônica          | Paradigma / Privilégios        |          Shell           |      Profile       |       Vault        | Casos de Uso & Filosofia                                                                       |
