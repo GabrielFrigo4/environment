@@ -276,11 +276,16 @@ _ensure_python() {
 	fi
 	_say "Python >= 3.11 ausente; instalando runtime user-space via uv (~/.local/bin)..."
 	mkdir -p "${HOME}/.local/bin"
+	_uv_tmp="$(mktemp 2> "/dev/null" || printf '%s/uv-install.%s.sh' "${TMPDIR:-/tmp}" "$$")"
 	if command -v curl > "/dev/null" 2>&1; then
-		curl -fsSL "https://astral.sh/uv/install.sh" | env UV_UNMANAGED_INSTALL="${HOME}/.local/bin" sh > "/dev/null" 2>&1 || true
+		curl -fsSL "https://astral.sh/uv/install.sh" -o "${_uv_tmp}" > "/dev/null" 2>&1 || true
 	elif command -v wget > "/dev/null" 2>&1; then
-		wget -qO- "https://astral.sh/uv/install.sh" | env UV_UNMANAGED_INSTALL="${HOME}/.local/bin" sh > "/dev/null" 2>&1 || true
+		wget -qO "${_uv_tmp}" "https://astral.sh/uv/install.sh" > "/dev/null" 2>&1 || true
 	fi
+	if [ -s "${_uv_tmp}" ] && sh -n "${_uv_tmp}" > "/dev/null" 2>&1; then
+		env UV_UNMANAGED_INSTALL="${HOME}/.local/bin" sh "${_uv_tmp}" > "/dev/null" 2>&1 || true
+	fi
+	rm -f "${_uv_tmp}"
 	[ -x "${HOME}/.local/bin/uv" ] && "${HOME}/.local/bin/uv" python install 3.11 > "/dev/null" 2>&1 || true
 }
 
