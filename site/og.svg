@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="0%" r="75%">
+      <stop offset="0%" stop-color="#58a6ff" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#58a6ff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M 44 0 L 0 0 0 44" fill="none" stroke="#202c3d" stroke-opacity="0.4" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#080b10"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect x="44" y="44" width="1112" height="542" rx="18" fill="#0f141c" fill-opacity="0.72" stroke="#202c3d" stroke-width="1.5"/>
+  <rect x="44" y="44" width="1112" height="4" rx="2" fill="#58a6ff" fill-opacity="0.85"/>
+
+  <!-- Brand badge -->
+  <rect x="88" y="96" width="48" height="48" rx="10" fill="#58a6ff" fill-opacity="0.14" stroke="#58a6ff" stroke-opacity="0.5" stroke-width="1.5"/>
+  <path d="M101 112 L111 120 L101 128 M113 128 L125 128" fill="none" stroke="#58a6ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="154" y="117" fill="#58a6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" letter-spacing="2">ENVIRONMENT HUB // 7 SOS</text>
+  <text x="154" y="138" fill="#97aac3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">env.gabrielfrigo.dev.br</text>
+
+  <!-- Title & Subtitle -->
+  <text x="88" y="256" fill="#e9eff8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="56" font-weight="700" letter-spacing="-1">Environment Hub</text>
+  <text x="88" y="318" fill="#e9eff8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="36" font-weight="600" letter-spacing="-0.5">Um ambiente universal, do shell aos agentes.</text>
+  <text x="88" y="378" fill="#97aac3" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="23">Setup, Shell, Profile, Vault, Suíte de Editores (Emacs, Helix,</text>
+  <text x="88" y="410" fill="#97aac3" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="23">NeoVim, Vim) e Template universal para Windows, Linux, BSD e illumos.</text>
+
+  <!-- Chips -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600">
+    <rect x="88" y="476" width="110" height="34" rx="7" fill="#58a6ff" fill-opacity="0.14" stroke="#58a6ff" stroke-opacity="0.45"/>
+    <text x="143" y="498" fill="#58a6ff" text-anchor="middle">Setup</text>
+    <rect x="210" y="476" width="110" height="34" rx="7" fill="#58a6ff" fill-opacity="0.14" stroke="#58a6ff" stroke-opacity="0.45"/>
+    <text x="265" y="498" fill="#58a6ff" text-anchor="middle">Shell</text>
+    <rect x="332" y="476" width="120" height="34" rx="7" fill="#3dd6c6" fill-opacity="0.14" stroke="#3dd6c6" stroke-opacity="0.45"/>
+    <text x="392" y="498" fill="#3dd6c6" text-anchor="middle">Profile</text>
+    <rect x="464" y="476" width="110" height="34" rx="7" fill="#f5b942" fill-opacity="0.14" stroke="#f5b942" stroke-opacity="0.45"/>
+    <text x="519" y="498" fill="#f5b942" text-anchor="middle">Vault</text>
+    <rect x="586" y="476" width="130" height="34" rx="7" fill="#a78bfa" fill-opacity="0.14" stroke="#a78bfa" stroke-opacity="0.45"/>
+    <text x="651" y="498" fill="#a78bfa" text-anchor="middle">4 Editores</text>
+  </g>
+
+  <!-- Technical marker -->
+  <text x="1112" y="500" fill="#687b95" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" text-anchor="end">curl -fsSL env.gabrielfrigo.dev.br | sh</text>
+  <line x1="88" y1="538" x2="1112" y2="538" stroke="#202c3d" stroke-width="1"/>
+  <text x="88" y="564" fill="#687b95" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">Classe 1: Windows, Linux, FreeBSD // Classe 2: macOS, OpenBSD, NetBSD, illumos</text>
+  <text x="1112" y="564" fill="#58a6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="end">https://env.gabrielfrigo.dev.br/</text>
+</svg>

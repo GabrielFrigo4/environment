@@ -449,3 +449,133 @@ def os_icon(
     if not glyph:
         glyph = DEFAULT_OS_ICON
     return f"{glyph} " if trailing_space else glyph
+def sec(title: str, stream: TextIO | None = None) -> None:
+    """Emit a yellow section header line.
+
+    Args:
+        title: Section title text.
+        stream: Optional destination stream; defaults to ``sys.stdout``.
+    """
+    help_sec(title, stream=stream)
+
+
+def help_header(
+    title: str,
+    suffix: str = "",
+    stream: TextIO | None = None,
+) -> None:
+    """Emit a Makefile help catalog header banner.
+
+    Args:
+        title: Header title text.
+        suffix: Optional secondary text appended after the title.
+        stream: Optional destination stream; defaults to ``sys.stdout``.
+    """
+    target = sys.stdout if stream is None else stream
+    text = f"{title} {suffix}" if suffix else title
+    if has_color(target):
+        white = ANSI_COLORS["white"]
+        reset = ANSI_COLORS["reset"]
+        if suffix:
+            target.write(f"\n  {white}{title}{reset} {suffix}\n")
+        else:
+            target.write(f"\n  {white}{title}{reset}\n")
+    else:
+        target.write(f"\n  {text}\n")
+    target.write("  ============================================================\n")
+    target.flush()
+
+
+def help_sec(title: str, stream: TextIO | None = None) -> None:
+    """Emit a Makefile help section label.
+
+    Args:
+        title: Section title text.
+        stream: Optional destination stream; defaults to ``sys.stdout``.
+    """
+    target = sys.stdout if stream is None else stream
+    if has_color(target):
+        target.write(
+            f"\n  {ANSI_COLORS['yellow']}{title}{ANSI_COLORS['reset']}\n"
+        )
+    else:
+        target.write(f"\n  {title}\n")
+    target.flush()
+
+
+def help_cmd(
+    command: str,
+    description: str = "",
+    stream: TextIO | None = None,
+) -> None:
+    """Emit a single aligned Makefile help command entry.
+
+    Args:
+        command: Target name without the ``make`` prefix.
+        description: Short description of the target.
+        stream: Optional destination stream; defaults to ``sys.stdout``.
+    """
+    target = sys.stdout if stream is None else stream
+    if has_color(target):
+        cyan = ANSI_COLORS["cyan_plain"]
+        reset = ANSI_COLORS["reset"]
+        target.write(f"    {cyan}make {command:<22}{reset} {description}\n")
+    else:
+        target.write(f"    make {command:<22} {description}\n")
+    target.flush()
+
+
+def _cli_main(argv: list[str]) -> int:
+    """Dispatch CLI invocations for ``python -B -X utf8 .scripts/_ui.py``.
+
+    Args:
+        argv: Command-line arguments excluding the script path.
+
+    Returns:
+        Process exit status code.
+    """
+    if not argv:
+        sys.stderr.write(
+            "Uso: _ui.py <ok|err|warn|info|sub|sec|step|banner|"
+            "help-header|help-sec|help-cmd> [args...]\n"
+        )
+        return 2
+    cmd, rest = argv[0], argv[1:]
+    msg = " ".join(rest)
+    if cmd == "ok":
+        ok(msg)
+    elif cmd == "err":
+        err(msg)
+    elif cmd == "warn":
+        warn(msg)
+    elif cmd == "info":
+        info(msg)
+    elif cmd == "sub":
+        sub(msg)
+    elif cmd == "sec":
+        sec(msg)
+    elif cmd == "step":
+        step(msg)
+    elif cmd == "banner":
+        banner(msg)
+    elif cmd == "help-header":
+        title = rest[0] if rest else ""
+        suffix = rest[1] if len(rest) > 1 else ""
+        help_header(title, suffix)
+    elif cmd == "help-sec":
+        help_sec(msg)
+    elif cmd == "help-cmd":
+        target = rest[0] if rest else ""
+        desc = " ".join(rest[1:]) if len(rest) > 1 else ""
+        help_cmd(target, desc)
+    else:
+        sys.stderr.write(
+            "Uso: _ui.py <ok|err|warn|info|sub|sec|step|banner|"
+            "help-header|help-sec|help-cmd> [args...]\n"
+        )
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli_main(sys.argv[1:]))

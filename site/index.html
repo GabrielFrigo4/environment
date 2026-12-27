@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Environment Hub: Universal Setup, Shell, Profile, Vault, Suíte de Editores e Template para 7 sistemas operacionais (Hosts Classe 1: Windows, Linux, FreeBSD; Classe 2: macOS, OpenBSD, NetBSD, illumos).">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none';">
+  <link rel="canonical" href="https://env.gabrielfrigo.dev.br/">
+  <meta name="theme-color" content="#080b10">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Environment Hub">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://env.gabrielfrigo.dev.br/">
+  <meta property="og:title" content="Environment Hub: Setup, Shell, Profile, Vault &amp; Editores">
+  <meta property="og:description" content="Environment Hub: Universal Setup, Shell, Profile, Vault, Suíte de Editores e Template para 7 sistemas operacionais (Hosts Classe 1: Windows, Linux, FreeBSD; Classe 2: macOS, OpenBSD, NetBSD, illumos).">
+  <meta property="og:image" content="https://env.gabrielfrigo.dev.br/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Card visual do Environment Hub: Setup, Shell, Profile, Vault e Editores em env.gabrielfrigo.dev.br">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Environment Hub: Setup, Shell, Profile, Vault &amp; Editores">
+  <meta name="twitter:description" content="Environment Hub: Universal Setup, Shell, Profile, Vault, Suíte de Editores e Template para 7 sistemas operacionais (Hosts Classe 1: Windows, Linux, FreeBSD; Classe 2: macOS, OpenBSD, NetBSD, illumos).">
+  <meta name="twitter:image" content="https://env.gabrielfrigo.dev.br/og.png">
+  <title>Environment Hub: Setup, Shell, Profile, Vault &amp; Editores</title>
+  <link rel="stylesheet" href="eco-theme.css">
+  <style>:root { --accent: #58a6ff; --accent-rgb: 88, 166, 255; }</style>
+</head>
+<body data-site="env" data-repo="https://github.com/GabrielFrigo4/environment" data-repo-label="GabrielFrigo4/environment">
+  <div id="eco-bar-mount"></div>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="#topo">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Environment Hub</span>
+        <span class="brand-sub">env</span>
+      </a>
+      <nav class="site-nav" aria-label="Seções">
+        <a href="#plataformas">Hosts Classe 1 e 2</a>
+        <a href="#quarteto">Quarteto</a>
+        <a href="#editores">Editores</a>
+        <a href="#template">Template</a>
+        <a href="#rotas">Rotas</a>
+        <a href="https://github.com/GabrielFrigo4/environment">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="topo">
+    <section class="hero">
+      <span class="hero-kicker">7 SOs &bull; Out-of-the-Box &bull; Standalone-First</span>
+      <h1>Um ambiente universal, do shell aos agentes.</h1>
+      <p class="hero-lead">
+        O <strong>Environment</strong> é o meta-repositório e hub orquestrador do <strong>Quarteto de Produtividade</strong>
+        (<code>Setup</code>, <code>Shell</code>, <code>Profile</code> e <code>Vault</code>), da <strong>Suíte de Editores</strong>
+        (<code>Emacs</code>, <code>Helix</code>, <code>NeoVim</code> e <code>Vim</code>) e do arquétipo universal <code>Template</code>.
+        Em produção, cada ferramenta é instalada diretamente em seu caminho canônico e opera de forma autônoma, sem depender
+        da presença do hub.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/install.sh">Ver /install.sh</a>
+        <a class="btn" href="/install.ps1">Ver /install.ps1</a>
+        <a class="btn" href="https://github.com/GabrielFrigo4/environment">Repositório no GitHub</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span class="kpi-val">7 SOs</span>
+          <span class="kpi-label">Classe 1 (3) + Classe 2 (4)</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-val">4</span>
+          <span class="kpi-label">Pilares do Quarteto</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-val">4</span>
+          <span class="kpi-label">Editores calibrados</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-val">&lt;64ms</span>
+          <span class="kpi-label">Latência de boot no benchmark</span>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top: 24px;">
+        <strong>ONE-LINER OFICIAL // env.gabrielfrigo.dev.br</strong> &bull; RFC 9110 Content Negotiation ativa.
+      </div>
+
+      <div class="code-box">
+        <div class="code-head">
+          <span>Unix / POSIX (curl | sh) &bull; Linux, macOS, BSD, illumos</span>
+          <button class="btn btn-sm" type="button" data-copy="cmd-unix">Copiar</button>
+        </div>
+        <pre><code id="cmd-unix">curl -fsSL https://env.gabrielfrigo.dev.br | sh</code></pre>
+      </div>
+
+      <div class="code-box">
+        <div class="code-head">
+          <span>FreeBSD Base (sem curl) &bull; fetch nativo</span>
+          <button class="btn btn-sm" type="button" data-copy="cmd-bsd">Copiar</button>
+        </div>
+        <pre><code id="cmd-bsd">fetch -o - https://env.gabrielfrigo.dev.br | sh</code></pre>
+      </div>
+
+      <div class="code-box">
+        <div class="code-head">
+          <span>Windows (PowerShell) &bull; Windows nativo / MSYS2</span>
+          <button class="btn btn-sm" type="button" data-copy="cmd-win">Copiar</button>
+        </div>
+        <pre><code id="cmd-win">irm https://env.gabrielfrigo.dev.br/win | iex</code></pre>
+      </div>
+
+      <div class="code-box">
+        <div class="code-head">
+          <span>Bancada do Arquiteto (Git Submodules) &bull; make clone, test, ci, install</span>
+          <button class="btn btn-sm" type="button" data-copy="cmd-git">Copiar</button>
+        </div>
+        <pre><code id="cmd-git">git clone --recurse-submodules https://github.com/GabrielFrigo4/environment.git</code></pre>
+      </div>
+    </section>
+
+    <section class="section" id="plataformas">
+      <div class="section-head">
+        <span class="section-kicker">Classificação de Hosts</span>
+        <h2>Hosts Classe 1 (Hardware) e Classe 2 (VM / Referência)</h2>
+        <p class="section-desc">
+          As 7 plataformas homologadas do ecossistema seguem uma separação explícita entre sistemas operacionais executados
+          diretamente em hardware real e sistemas mantidos para validação contínua em máquinas virtuais e referência de portabilidade.
+        </p>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-ok">Classe 1 // Uso em Hardware</span>
+          </div>
+          <h3>Windows, Linux e FreeBSD</h3>
+          <p>
+            Plataformas primárias de operação diária diretamente em hardware físico (bare-metal). Recebem cobertura completa de
+            provisionamento de estação de trabalho, drivers, automação nativa (incluindo <code>flua</code> no FreeBSD para Jails,
+            Bhyve, ZFS ARC e PF) e validação contínua de performance e ergonomia.
+          </p>
+          <div class="card-meta">
+            <span class="tag tag-ok">Windows (Nativo / MSYS2)</span>
+            <span class="tag tag-ok">Linux</span>
+            <span class="tag tag-ok">FreeBSD</span>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-accent">Classe 2 // Apenas em VM / Referência</span>
+          </div>
+          <h3>macOS, OpenBSD, NetBSD e illumos</h3>
+          <p>
+            Plataformas usadas exclusivamente em máquinas virtuais e como alvos de referência para garantir conformidade POSIX,
+            qualidade de shell scripts, compatibilidade de editores e isolamento de hotfixes específicos em <code>&lt;os&gt;/hotfix/</code>
+            sem poluir a camada comum.
+          </p>
+          <div class="card-meta">
+            <span class="tag tag-accent">macOS</span>
+            <span class="tag tag-accent">OpenBSD</span>
+            <span class="tag tag-accent">NetBSD</span>
+            <span class="tag tag-accent">illumos</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="quarteto">
+      <div class="section-head">
+        <span class="section-kicker">Infraestrutura Core</span>
+        <h2>O Quarteto de Produtividade</h2>
+        <p class="section-desc">
+          Fluxo canônico do Environment: <code>Setup =&gt; Shell =&gt; Profile =&gt; Vault =&gt; Editors =&gt; Template</code>.
+        </p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-accent">Submodule Público // Sistema</span>
+          </div>
+          <h3>Setup</h3>
+          <p>
+            Provisionamento de sistema operacional, receitas atômicas de infraestrutura, drivers de hardware, containers e estações
+            limpas (Clean Host). Instala Python 3.11+ stdlib na base e complementa o FreeBSD com <code>flua</code> nativo para
+            failover de rede, ZFS ARC e firewall PF.
+          </p>
+          <div class="card-meta">
+            <span class="tag tag-accent">setup.sh</span>
+            <span class="tag">~/.local/share/setup</span>
+            <span class="tag">common/ core/ hosts/</span>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-accent">Submodule Público // Runtime</span>
+          </div>
+          <h3>Shell</h3>
+          <p>
+            Configurações, aliases, prompts e automações de terminal guiados pelo Triângulo Dourado (Estabilidade, Eficiência abaixo
+            de 20ms e Conveniência). Inclui os provisionadores de VMs (<code>lx</code>, <code>fb</code>, <code>ob</code>,
+            <code>nb</code>, <code>ix</code>) e containers (<code>fbc</code>, <code>lxc</code> com Devuan/Alpine OpenRC, <code>ixc</code>).
+          </p>
+          <div class="card-meta">
+            <span class="tag tag-accent">shell.sh</span>
+            <span class="tag">~/.local/share/shell</span>
+            <span class="tag">context/ library/ theme/</span>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-accent">Submodule Público // Dotfiles &amp; IA</span>
+          </div>
+          <h3>Profile</h3>
+          <p>
+            Dotfiles declarativos de softwares, perfis de emuladores de terminal, configurações de navegadores, linters globais e
+            catálogo portátil de habilidades para agentes de IA. Aplica o axioma de precedência local sobre global (CLI &gt; Env &gt;
+            Projeto &gt; Usuário &gt; Sistema).
+          </p>
+          <div class="card-meta">
+            <span class="tag tag-accent">profile.sh sync</span>
+            <span class="tag">~/.local/share/profile</span>
+            <span class="tag">agents/ terminals/ tools/</span>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-warn">Clone Privado // Cofre</span>
+          </div>
+          <h3>Vault</h3>
+          <p>
+            Repositório privado para gerenciamento de segredos, variáveis de ambiente, chaves SSH, credenciais de rede e inventário
+            de servidores. Clonado via SSH separadamente; quando solicitado em provisionamentos com <code>--vault</code>, a chave
+            <code>vault.key</code> é transferida e destravada automaticamente.
+          </p>
+          <div class="card-meta">
+            <span class="tag tag-warn">Privado (SSH)</span>
+            <span class="tag">~/.local/share/vault</span>
+            <span class="tag">keys/ network/ servers/</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="editores">
+      <div class="section-head">
+        <span class="section-kicker">Suíte de Editores</span>
+        <h2>Quatro editores calibrados em JetBrainsMono Nerd Font</h2>
+        <p class="section-desc">
+          Cada editor é um submódulo público independente, clonado em seu caminho canônico nativo e mantido com consistência de
+          tipografia, ergonomia de cursor entre PTY gráfico e Raw TTY e inicialização resiliente.
+        </p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-accent">Editor/Emacs // Elisp &amp; Org</span>
+          </div>
+          <h3>GNU Emacs 30+</h3>
+          <p>
+            Baseline 30.1+ (preparado para 31+) com Tree-sitter ABI 14+, Elpaca assíncrono, <code>lsp-mode</code>, isolamento
+            100% per-frame e arquitetura quádrupla de terminais: <code>aweshell</code> (temas 2x2 multi/single),
+            <code>eat</code> (puro Elisp, TrueColor e Sixel), <code>vterm</code> (<code>libvterm</code>) e <code>term</code>.
+          </p>
+          <div class="card-meta">
+            <span class="tag">~/.emacs.d</span>
+            <span class="tag tag-accent">Elpaca</span>
+            <span class="tag">aweshell / eat / vterm</span>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-accent">Editor/Helix // Modal &amp; TOML</span>
+          </div>
+          <h3>Helix</h3>
+          <p>
+            Configuração declarativa minimalista com zero bloat de plugins, aproveitando LSP e tree-sitter nativos. Alterna
+            automaticamente entre <code>dark_plus</code> em PTY 24-bit e <code>config-tty.toml</code> (<code>term16_dark</code>)
+            em consoles brutos como FreeBSD <code>vt(4)</code> e Linux VT.
+          </p>
+          <div class="card-meta">
+            <span class="tag">~/.config/helix</span>
+            <span class="tag">dark_plus</span>
+            <span class="tag">term16_dark</span>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-accent">Editor/NeoVim // Lua &amp; FHS</span>
+          </div>
+          <h3>NeoVim 0.10+</h3>
+          <p>
+            Arquitetura modular em Lua seguindo a convenção UNIX FHS (<code>etc/</code>, <code>lib/</code>, <code>opt/</code>),
+            carregamento protegido com <code>pcall</code>, <code>Lazy.nvim</code>, <code>Mason LSP</code>, tema <code>Kanagawa</code>
+            e módulo reativo de cursor <code>ModeChanged</code> para consoles Linux TTY.
+          </p>
+          <div class="card-meta">
+            <span class="tag">~/.config/nvim</span>
+            <span class="tag tag-ok">Lazy.nvim</span>
+            <span class="tag">Kanagawa</span>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-accent">Editor/Vim // Clássico UNIX</span>
+          </div>
+          <h3>Vim 8.2+</h3>
+          <p>
+            Onipresente em servidores headless e estações gráficas. Inicialização fail-safe com detecção dinâmica de
+            <code>runtimepath</code>, <code>Vim-Plug</code> (FZF, NERDTree, Surround, Visual-Multi), tema <code>CodeDark</code> e
+            cursor DECSCUSR em Windows Terminal/ConPTY e Linux TTY.
+          </p>
+          <div class="card-meta">
+            <span class="tag">~/.vim &amp; ~/.vimrc</span>
+            <span class="tag">Vim-Plug</span>
+            <span class="tag">CodeDark</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="template">
+      <div class="section-head">
+        <span class="section-kicker">Template &amp; Governança</span>
+        <h2>Arquétipo universal e qualidade contínua</h2>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-accent">Environment/Template</span>
+          </div>
+          <h3>Scaffolding &amp; _compat.py (estilo IFUNC)</h3>
+          <p>
+            Base canônica para novos repositórios do ecossistema, propagada via <code>make sync-template</code>. Traz shims Git
+            POSIX em <code>.githooks/</code> delegando para módulos compartilhados em Python 3.11+ stdlib
+            (<code>.scripts/{lib,hooks,tasks}/</code>), camadas opt-in <code>_compat.py</code> e <code>_ui.py</code> com
+            aprimoramento progressivo em runtime e <code>Makefile</code> POSIX híbrido.
+          </p>
+          <div class="card-meta">
+            <span class="tag">Python 3.11+ stdlib</span>
+            <span class="tag">PYTHONDONTWRITEBYTECODE=1</span>
+            <span class="tag">py -3 -B .scripts/tasks</span>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-accent">Makefile Orquestrador</span>
+          </div>
+          <h3>Operações da bancada</h3>
+          <p>
+            O <code>Makefile</code> raiz centraliza manutenção cruzada, testes de sintaxe, auditoria estática, medição de latência
+            de boot (abaixo de 64ms no benchmark) e sincronização da documentação canônica (<code>ENVIRONMENT.md</code> e
+            <code>PRINCIPLES.md</code>) entre os submódulos.
+          </p>
+          <div class="card-meta">
+            <span class="tag tag-accent">make clone</span>
+            <span class="tag">make test</span>
+            <span class="tag">make audit</span>
+            <span class="tag">make bench</span>
+            <span class="tag">make doctor</span>
+            <span class="tag">make ci</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="rotas">
+      <div class="section-head">
+        <span class="section-kicker">Endpoints Canônicos</span>
+        <h2>Rotas explícitas e negociação HTTP</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rota</th>
+              <th>Content-Type</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="/"><code>/</code></a></td>
+              <td><code>text/html</code> ou <code>text/plain</code></td>
+              <td>Negociação RFC 9110: HTML no navegador, script PowerShell no PowerShell e <code>install.sh</code> em <code>curl</code>, <code>wget</code> ou <code>fetch</code>.</td>
+            </tr>
+            <tr>
+              <td><a href="/install.sh"><code>/install.sh</code></a></td>
+              <td><code>text/plain; charset=utf-8</code></td>
+              <td>Instalador POSIX explícito para inspeção ou execução direta em Unix/BSD/Linux/macOS/illumos.</td>
+            </tr>
+            <tr>
+              <td><a href="/install.ps1"><code>/install.ps1</code></a> (alias <code>/win</code> / <code>/ps1</code>)</td>
+              <td><code>text/plain; charset=utf-8</code></td>
+              <td>Instalador PowerShell explícito para Windows.</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/GabrielFrigo4/environment"><code>github.com/GabrielFrigo4/environment</code></a></td>
+              <td><code>text/html</code></td>
+              <td>Repositório oficial com submódulos, <code>ENVIRONMENT.md</code>, <code>PRINCIPLES.md</code> e runbooks em <code>docs/</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="eco-footer-mount"></div>
+  <script src="eco-nav.js" defer></script>
+</body>
+</html>

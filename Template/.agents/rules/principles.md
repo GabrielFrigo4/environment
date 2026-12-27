@@ -21,4 +21,5 @@ Os 17 princípios clássicos UNIX (Eric S. Raymond) vivem em `PRINCIPLES.md` na 
 - **Makefile silencioso:** Cabeçalho `.POSIX:` e `.SILENT:` com catálogo `make help`.
 - **Githooks autônomos:** `pre-commit` e `commit-msg` em POSIX `sh` sem dependências globais externas.
 - **Permissões canônicas (4 dígitos):** `0755` para executáveis e `.githooks/*`, `0644` para bibliotecas _sourced_, configs e docs (`0700`/`0600` no `Vault`).
+- **Engenharia Orientada a Dados:** Estruture regras, mapeamentos e _dispatch_ em tabelas declarativas (**Data-Driven / Table-Driven Design**; **DOD** em C/_hot paths_) com zero comentários freestyle ou desalinhados.
 - **Documentação sincronizada:** Atualize o `README.md` do diretório tocado e `TODO.md` quando o escopo mudar.

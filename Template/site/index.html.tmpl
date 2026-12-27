@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="${DESCRIPTION}">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none';">
+  <link rel="canonical" href="https://${DOMAIN}/">
+  <meta name="theme-color" content="#080b10">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="${TITLE}">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://${DOMAIN}/">
+  <meta property="og:title" content="${TITLE}: ${SUBTITLE}">
+  <meta property="og:description" content="${DESCRIPTION}">
+  <meta property="og:image" content="https://${DOMAIN}/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Card visual de ${TITLE} em ${DOMAIN}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${TITLE}: ${SUBTITLE}">
+  <meta name="twitter:description" content="${DESCRIPTION}">
+  <meta name="twitter:image" content="https://${DOMAIN}/og.png">
+  <title>${TITLE}: ${SUBTITLE}</title>
+  <link rel="stylesheet" href="eco-theme.css">
+  <style>:root { --accent: ${ACCENT}; --accent-rgb: ${ACCENT_RGB}; }</style>
+</head>
+<body data-site="${SLUG}" data-repo="${REPO_URL}" data-repo-label="${REPO_LABEL}">
+  <div id="eco-bar-mount"></div>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="#topo">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>${TITLE}</span>
+        <span class="brand-sub">${SLUG}</span>
+      </a>
+      <nav class="site-nav" aria-label="Seções">
+        <a href="#visao-geral">Visão Geral</a>
+        <a href="#modulos">Módulos</a>
+        <a href="${REPO_URL}">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="topo">
+    <section class="hero">
+      <span class="hero-kicker">${KICKER}</span>
+      <h1>${TITLE}: ${SUBTITLE}</h1>
+      <p class="hero-lead">${DESCRIPTION}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#modulos">Explorar módulos</a>
+        <a class="btn" href="${REPO_URL}">Abrir repositório</a>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span class="kpi-val">${SLUG}</span>
+          <span class="kpi-label">Identificador do site</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-val">0</span>
+          <span class="kpi-label">CDNs externas</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-val">CSP</span>
+          <span class="kpi-label">Política estrita ativa</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-val">SSOT</span>
+          <span class="kpi-label">Design System sincronizado</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="visao-geral">
+      <div class="section-head">
+        <span class="section-kicker">Arquitetura</span>
+        <h2>Visão Geral</h2>
+        <p class="section-desc">
+          Página estática gerada a partir de <code>Environment/Template/site/</code>, compartilhando
+          <code>eco-theme.css</code> e <code>eco-nav.js</code> com o restante do ecossistema
+          <code>gabrielfrigo.dev.br</code>.
+        </p>
+      </div>
+      <div class="callout">
+        <strong>Zero CDNs externas &bull; CSP estrito:</strong> edite apenas o conteúdo desta página e
+        mantenha a identidade visual sincronizada via <code>python3 Personal/site/sync_sites.py</code>.
+      </div>
+    </section>
+
+    <section class="section" id="modulos">
+      <div class="section-head">
+        <span class="section-kicker">Catálogo</span>
+        <h2>Módulos Principais</h2>
+        <p class="section-desc">Substitua os cards abaixo pelos módulos, entregas ou documentação de ${TITLE}.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-accent">01 // Núcleo</span>
+            <span class="tag">${SLUG}</span>
+          </div>
+          <h3>Arquitetura Base</h3>
+          <p>Descreva aqui o objetivo central, os componentes e as decisões técnicas do módulo principal.</p>
+          <div class="card-meta">
+            <span class="tag tag-ok">Ativo</span>
+            <span class="tag">${DOMAIN}</span>
+          </div>
+          <div class="card-links">
+            <a href="${REPO_URL}">Ver no GitHub &rarr;</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="tag tag-accent">02 // Operação</span>
+            <span class="tag">docs</span>
+          </div>
+          <h3>Documentação e Execução</h3>
+          <p>Adicione instruções curtas de build, verificação, deploy e links de referência para operadores.</p>
+          <div class="card-meta">
+            <span class="tag">Reproduzível</span>
+          </div>
+          <div class="card-links">
+            <a href="${REPO_URL}">Abrir repositório &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="eco-footer-mount"></div>
+  <script src="eco-nav.js" defer></script>
+</body>
+</html>

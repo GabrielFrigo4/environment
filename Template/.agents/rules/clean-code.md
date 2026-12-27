@@ -15,7 +15,12 @@ O código do ecossistema deve ser autoexplicativo, coeso e determinístico. Nome
     - Cabeçalho de topo nas linhas 2 a 4 com exatamente 64 hífens (`# ----------------------------------------------------------------`).
     - Seções internas com réguas de 32 colunas (`### ================================` e `### --------------------------------`) e títulos em MAIÚSCULO sem parênteses ou colchetes.
     - Seções em `.gitignore` com réguas de 64 sinais de igualdade (`# ================================================================`).
-3. **Explicativo/narrativo (proibido):** comentários descrevendo o que o código já expressa em código-fonte, configs ou blocos de código dentro de Markdown.
+3. **Explicativo/narrativo/freestyle (proibido):** comentários descrevendo o que o código já expressa ou comentários desalinhados em código-fonte, configs, engines, sites VPS, exploits (sem quebrar o exploit) ou blocos de código dentro de Markdown.
+
+## Engenharia Orientada a Dados (Rule of Representation)
+
+- Dobre regras, mapeamentos, rotas e fluxos de _dispatch_ em tabelas/estruturas declarativas (**Data-Driven / Table-Driven Design**), evitando cadeias rígidas de `if/elif/switch`.
+- Em C e _hot paths_, aplique **Data-Oriented Design (DOD)** com arrays contíguos e despacho por tabelas `static const`.
 
 ## Documentação Formal de Símbolos (Agnóstica de Linguagem)
 

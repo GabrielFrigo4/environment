@@ -10,12 +10,13 @@ MAKEFLAGS += --no-print-directory -s
 # ----------------------------------------------------------------
 # template:sync:local:end header
 
-PYTHON          ?= python3
-PY_ENV           = PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 PYTHONIOENCODING=utf-8 PYTHON_LAZY_IMPORTS=all
-PY               = $(PY_ENV) $(PYTHON) -B
+_PY_           = python3
+_PY_Windows_NT = python
+PYTHON        ?= $(_PY_$(OS))
+PY               = $(PYTHON) -B -X utf8
 TASKS            = $(PY) .scripts/tasks
-UI               = sh .scripts/ui.sh
-DOCTEST_OPTIONAL = if [ "$$($(TASKS) check-py 2> "/dev/null" || true)" = "ok" ]; then $(TASKS) doctest; else $(UI) info "Python 3.11+ ausente; pulando doctests."; fi
+UI               = $(PY) .scripts/_ui.py
+DOCTEST_OPTIONAL = $(PY) -c "import sys, subprocess; sys.exit(subprocess.call([sys.executable, '-B', '-X', 'utf8', '.scripts/tasks', 'doctest']) if sys.version_info >= (3, 11) else 0)"
 
 LOCAL_PHONY      =
 ACTIONS_REPOS    = .
@@ -27,7 +28,7 @@ FORMAT_DEPS      =
 
 # template:sync:local:start vars
 APP             ?= {{APP_NAME}}
-VERSION         != cat VERSION 2> "/dev/null" || echo "0.1.0-dev"
+VERSION         != $(PY) -c "from pathlib import Path; p=Path('VERSION'); print(p.read_text(encoding='utf-8').strip() if p.exists() else '0.1.0-dev')"
 CLEAN_ARGS       = --dir bin
 LOCAL_PHONY      = dev build build-latex build-pandoc release-map post-release check test audit ci
 # template:sync:local:end vars
@@ -39,33 +40,32 @@ LOCAL_PHONY      = dev build build-latex build-pandoc release-map post-release c
 ### ================================
 # template:sync:local:start help
 help:
-	. ./.scripts/ui.sh; \
-	_ui_help_header "$(APP) — Catálogo Canônico de Comandos" "(v$(VERSION))"; \
-	_ui_help_sec "Setup & Ganchos:"; \
-	_ui_help_cmd "hooks"            "Configura e aplica permissões canônicas em .githooks"; \
-	_ui_help_sec "Ciclo de Desenvolvimento:"; \
-	_ui_help_cmd "build"            "Compila os artefatos de produção em bin/"; \
-	_ui_help_cmd "dev"              "Executa o projeto em modo interativo/desenvolvimento"; \
-	_ui_help_sec "Qualidade & Validação:"; \
-	_ui_help_cmd "check"            "Executa validação estática de tipos e sintaxe"; \
-	_ui_help_cmd "test"             "Executa a suíte automatizada de testes locais"; \
-	_ui_help_cmd "doctest"          "Executa doctests Python filtrados via AST"; \
-	_ui_help_cmd "audit"            "Executa a suíte canônica de auditoria estática"; \
-	_ui_help_cmd "format"           "Formata código-fonte e documentações"; \
-	_ui_help_cmd "prettier"         "Formata arquivos suportados com Prettier"; \
-	_ui_help_cmd "lint"             "Valida formatação com Prettier sem modificar arquivos"; \
-	_ui_help_cmd "lint-format"      "Alias para lint (verificação Prettier)"; \
-	_ui_help_cmd "ci"               "Executa pipeline local completa (check test audit lint)"; \
-	_ui_help_sec "CI/CD & GitHub Actions:"; \
-	_ui_help_cmd "actions"          "Resumo enxuto dos últimos runs de CI/CD (via gh)"; \
-	_ui_help_cmd "actions-audit"    "Auditoria estruturada de CI/CD (jobs, falhas e sinais)"; \
-	_ui_help_cmd "actions-logs"     "Exibe logs de falha dos últimos runs (via gh)"; \
-	_ui_help_cmd "actions-logs-all" "Exibe log completo de todos os últimos runs (via gh)"; \
-	_ui_help_cmd "actions-rerun"    "Re-executa apenas jobs falhos/cancelados"; \
-	_ui_help_cmd "actions-cancel"   "Cancela todos os runs ativos/travados"; \
-	_ui_help_sec "Manutenção & Limpeza:"; \
-	_ui_help_cmd "clean"            "Remove artefatos de build, caches e ambientes virtuais (.venv)"; \
-	printf '\n'
+	$(UI) help-header "$(APP) - Catálogo Canônico de Comandos" "(v$(VERSION))"
+	$(UI) help-sec "Setup & Ganchos:"
+	$(UI) help-cmd "hooks"            "Configura e aplica permissões canônicas em .githooks"
+	$(UI) help-sec "Ciclo de Desenvolvimento:"
+	$(UI) help-cmd "build"            "Compila os artefatos de produção em bin/"
+	$(UI) help-cmd "dev"              "Executa o projeto em modo interativo/desenvolvimento"
+	$(UI) help-sec "Qualidade & Validação:"
+	$(UI) help-cmd "check"            "Executa validação estática de tipos e sintaxe"
+	$(UI) help-cmd "test"             "Executa a suíte automatizada de testes locais"
+	$(UI) help-cmd "doctest"          "Executa doctests Python filtrados via AST"
+	$(UI) help-cmd "audit"            "Executa a suíte canônica de auditoria estática"
+	$(UI) help-cmd "format"           "Formata código-fonte e documentações"
+	$(UI) help-cmd "prettier"         "Formata arquivos suportados com Prettier"
+	$(UI) help-cmd "lint"             "Valida formatação com Prettier sem modificar arquivos"
+	$(UI) help-cmd "lint-format"      "Alias para lint (verificação Prettier)"
+	$(UI) help-cmd "ci"               "Executa pipeline local completa (check test audit lint)"
+	$(UI) help-sec "CI/CD & GitHub Actions:"
+	$(UI) help-cmd "actions"          "Resumo enxuto dos últimos runs de CI/CD (via gh)"
+	$(UI) help-cmd "actions-audit"    "Auditoria estruturada de CI/CD (jobs, falhas e sinais)"
+	$(UI) help-cmd "actions-logs"     "Exibe logs de falha dos últimos runs (via gh)"
+	$(UI) help-cmd "actions-logs-all" "Exibe log completo de todos os últimos runs (via gh)"
+	$(UI) help-cmd "actions-rerun"    "Re-executa apenas jobs falhos/cancelados"
+	$(UI) help-cmd "actions-cancel"   "Cancela todos os runs ativos/travados"
+	$(UI) help-sec "Manutenção & Limpeza:"
+	$(UI) help-cmd "clean"            "Remove artefatos de build, caches e ambientes virtuais (.venv)"
+	$(PY) -c "print()"
 # template:sync:local:end help
 
 ### ================================
@@ -88,11 +88,7 @@ lint:
 lint-format: lint
 
 clean:
-	for _r in $(CLEAN_SUBDIRS) ""; do \
-		if [ -n "$$_r" ] && [ -e "$$_r/Makefile" ]; then \
-			(cd "$$_r" && $(MAKE) clean) 2> "/dev/null" || true; \
-		fi; \
-	done
+	$(PY) -c "from pathlib import Path; import subprocess, sys; [subprocess.run([r'$(MAKE)', 'clean'], cwd=d, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for d in '$(CLEAN_SUBDIRS)'.split() if (Path(d) / 'Makefile').exists()]"
 	$(TASKS) clean $(CLEAN_ARGS)
 
 ### ================================
@@ -122,31 +118,30 @@ actions-cancel:
 ### ================================
 build:
 	$(UI) step "Compilando artefatos de $(APP)..."
-	mkdir -p bin
+	$(PY) -c "from pathlib import Path; Path('bin').mkdir(parents=True, exist_ok=True)"
 	$(UI) ok "Compilação concluída"
 
 dev: build
 	$(UI) step "Executando $(APP) em modo de desenvolvimento..."
 
 build-latex:
-	mkdir -p dist
+	$(PY) -c "from pathlib import Path; Path('dist').mkdir(parents=True, exist_ok=True)"
 
 build-pandoc:
-	mkdir -p dist
+	$(PY) -c "from pathlib import Path; Path('dist').mkdir(parents=True, exist_ok=True)"
 
 release-map:
-	:
+	$(PY) -c "pass"
 
 post-release:
-	:
+	$(PY) -c "pass"
 
 ### ================================
 ### QUALITY & TESTING
 ### ================================
 check:
 	$(UI) step "Validando integridade e sintaxe de shell scripts..."
-	_sh=$$(command -v bash 2> "/dev/null" || command -v zsh 2> "/dev/null" || echo sh); \
-	find . -type f -name "*.sh" -not -path "*/.git/*" -not -path "*/.venv/*" -not -path "*/node_modules/*" -exec "$$_sh" -n {} +
+	$(PY) -c "import os, shutil, subprocess, sys; sh = shutil.which('bash') or shutil.which('zsh') or shutil.which('sh'); skip = {'.git', '.venv', 'node_modules'}; files = [os.path.join(r, f) for r, dirs, fs in os.walk('.') for f in fs if f.endswith('.sh') and (dirs.__setitem__(slice(None), [d for d in dirs if d not in skip]) or True)]; rc = 0 if (not sh or not files) else subprocess.call([sh, '-n', *files]); sys.exit(rc)"
 	$(UI) ok "Validação estática aprovada"
 
 test:
