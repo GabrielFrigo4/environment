@@ -127,6 +127,8 @@ actions-cancel:
 	$(TASKS) actions cancel $(ACTIONS_REPOS)
 
 # template:sync:local:start local
+HUB = $(PY) .scripts/hub.py
+
 ### ================================
 ### REPOSITORIES ORCHESTRATION
 ### ================================
