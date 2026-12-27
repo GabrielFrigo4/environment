@@ -16,8 +16,7 @@ PYTHON        ?= $(_PY_$(OS))
 PY               = $(PYTHON) -B -X utf8
 TASKS            = $(PY) .scripts/tasks
 UI               = $(PY) .scripts/_ui.py
-HUB              = $(PY) .scripts/hub.py
-DOCTEST_OPTIONAL = $(HUB) doctest-optional
+DOCTEST_OPTIONAL = $(PY) -c "import sys, subprocess; sys.exit(subprocess.call([sys.executable, '-B', '-X', 'utf8', '.scripts/tasks', 'doctest']) if sys.version_info >= (3, 11) else 0)"
 
 LOCAL_PHONY      =
 ACTIONS_REPOS    = .
@@ -103,7 +102,7 @@ lint:
 lint-format: lint
 
 clean:
-	$(HUB) clean
+	$(PY) -c "from pathlib import Path; import subprocess; [subprocess.run([r'$(MAKE)', 'clean'], cwd=d, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for d in '$(CLEAN_SUBDIRS)'.split() if (Path(d) / 'Makefile').exists()]"
 	$(TASKS) clean $(CLEAN_ARGS)
 
 ### ================================
