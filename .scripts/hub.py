@@ -112,20 +112,74 @@ def _run(
     )
 
 
-def _find_sh() -> str | None:
-    for candidate in ("sh", "bash", "zsh"):
-        found = shutil.which(candidate)
-        if found:
-            return found
+def _is_wsl_bash(path: str) -> bool:
+    if os.name != "nt":
+        return False
+    norm = os.path.normcase(os.path.abspath(path))
+    return any(
+        norm.endswith(suffix)
+        for suffix in (
+            r"\system32\bash.exe",
+            r"\syswow64\bash.exe",
+            r"\sysnative\bash.exe",
+        )
+    )
+
+
+def _which_shell(candidates: Sequence[str]) -> str | None:
+    path_env = os.environ.get("PATH", "")
+    path_dirs = [d for d in path_env.split(os.pathsep) if d]
+    for candidate in candidates:
+        for directory in path_dirs:
+            found = shutil.which(candidate, path=directory)
+            if found and not _is_wsl_bash(found):
+                return found
     return None
+
+
+def _find_sh() -> str | None:
+    return _which_shell(("sh", "bash", "zsh"))
 
 
 def _find_audit_sh() -> str | None:
-    for candidate in ("bash", "zsh", "sh"):
-        found = shutil.which(candidate)
-        if found:
-            return found
-    return None
+    return _which_shell(("bash", "zsh", "sh"))
+
+
+def _resolve_template_dir() -> Path:
+    if IS_ENVIRONMENT:
+        return ROOT / "Template"
+    sibling = ROOT.parent / "Environment" / "Template"
+    if sibling.is_dir():
+        return sibling
+    return ROOT / "Template"
+
+
+def _report_git_failure(label: str, res: subprocess.CompletedProcess[str]) -> None:
+    detail = (res.stderr or res.stdout or "").strip() or f"exit {res.returncode}"
+    ui.err(f"{label}: {detail}")
+
+
+def _has_conflict_marker(path: Path) -> bool:
+    chunk_size = 65536
+    overlap = 64
+    prev_tail = b""
+    first = True
+    try:
+        with path.open("rb") as fp:
+            while True:
+                chunk = fp.read(chunk_size)
+                if not chunk:
+                    return False
+                if first:
+                    if b"\x00" in chunk[:8192]:
+                        return False
+                    first = False
+                data = prev_tail + chunk
+                if CONFLICT_MARKER_RE.search(data):
+                    return True
+                prev_tail = data[-overlap:]
+    except OSError:
+        return False
 
 
 def _find_make() -> str:
@@ -190,7 +244,7 @@ def _remove_tree(path: Path) -> None:
         path.unlink(missing_ok=True)
         return
 
-    def _on_rm_error(func: object, target: str, _exc: object) -> None:
+    def _on_rm_error(func: object, target: str, _exc: BaseException) -> None:
         try:
             os.chmod(target, stat.S_IWUSR | stat.S_IRUSR | stat.S_IXUSR)
         except OSError:
@@ -199,7 +253,10 @@ def _remove_tree(path: Path) -> None:
             func(target)
 
     try:
-        shutil.rmtree(path, onerror=_on_rm_error)
+        if sys.version_info >= (3, 12):
+            shutil.rmtree(path, onexc=_on_rm_error)
+        else:
+            shutil.rmtree(path, onerror=_on_rm_error)
     except OSError:
         pass
 
@@ -232,11 +289,11 @@ def _git_pull(repo_dir: Path) -> bool:
     return res2.returncode == 0
 
 
-def _clone_private(dir_name: str, slug: str) -> None:
+def _clone_private(dir_name: str, slug: str) -> bool:
     target = ROOT / dir_name
     if _has_git_marker(target):
         ui.info(f"{dir_name} ja clonado.")
-        return
+        return True
 
     ssh_url = f"git@github.com:{slug}.git"
     has_gh = shutil.which("gh") is not None
@@ -251,22 +308,28 @@ def _clone_private(dir_name: str, slug: str) -> None:
         else ("gh", ["gh", "repo", "clone", slug, str(target)])
     )
 
+    last_detail = ""
     for label, cmd in (attempts, fallback):
         if label == "gh" and not has_gh:
             continue
         res = _run(cmd, capture=True)
         if res.returncode == 0:
             ui.ok(f"{dir_name} clonado com sucesso via {label}!")
-            return
+            return True
+        last_detail = (res.stderr or "").strip()
 
-    ui.warn(f"{dir_name}: clone falhou (verifique SSH ou login no gh).")
+    if last_detail:
+        ui.warn(f"{dir_name}: clone falhou ({last_detail}).")
+    else:
+        ui.warn(f"{dir_name}: clone falhou (verifique SSH ou login no gh).")
+    return False
 
 
 def _submodule_paths() -> list[str]:
     if not (ROOT / ".gitmodules").is_file():
         return []
     res = _run(
-        ["git", "config", "--file", ".gitmodules", "--get-regexp", "path"],
+        ["git", "config", "--file", ".gitmodules", "--get-regexp", r"\.path$"],
         capture=True,
     )
     paths: list[str] = []
@@ -279,25 +342,35 @@ def _submodule_paths() -> list[str]:
 
 
 def cmd_clone(_args: argparse.Namespace) -> int:
+    rc = 0
     if not HAS_GITMODULES_GUARD or (ROOT / ".gitmodules").is_file():
         ui.step(f"Inicializando submodulos de {HUB_NAME}...")
-        _run(["git", "submodule", "update", "--init", "--recursive"])
-        ui.ok("Submodulos publicos inicializados!")
+        sm_res = _run(["git", "submodule", "update", "--init", "--recursive"])
+        if sm_res.returncode != 0:
+            ui.err(f"Falha ao inicializar submodulos (exit {sm_res.returncode}).")
+            rc = sm_res.returncode or 1
+        else:
+            ui.ok("Submodulos publicos inicializados!")
 
     if PRIVATE_REPOS:
         ui.step("Verificando repositorios privados...")
         for dir_name, slug in PRIVATE_REPOS:
-            _clone_private(dir_name, slug)
+            if not _clone_private(dir_name, slug):
+                rc = rc or 1
 
-    rc = cmd_main(_args)
+    main_rc = cmd_main(_args)
+    rc = rc or main_rc
     if IS_ENVIRONMENT:
-        rc = cmd_hooks(_args) or rc
-    ui.ok(f"{HUB_NAME} pronto!")
+        hooks_rc = cmd_hooks(_args)
+        rc = rc or hooks_rc
+    if rc == 0:
+        ui.ok(f"{HUB_NAME} pronto!")
     return rc
 
 
 def cmd_main(_args: argparse.Namespace) -> int:
     ui.step("Alternando repositorios clonados para a branch main...")
+    rc = 0
     if IS_ENVIRONMENT:
         targets = list(ALL_REPOS)
         for rel in targets:
@@ -306,6 +379,7 @@ def cmd_main(_args: argparse.Namespace) -> int:
                 ui.sub(f"{rel} -> main")
                 if not _git_switch_main(repo_dir):
                     ui.warn(f"{rel}: falha ao alternar para main.")
+                    rc = 1
             else:
                 ui.info(f"{rel}: nao clonado, pulando.")
     else:
@@ -313,7 +387,9 @@ def cmd_main(_args: argparse.Namespace) -> int:
             for sm in _submodule_paths():
                 sm_dir = ROOT / sm
                 if _has_git_marker(sm_dir):
-                    _git_switch_main(sm_dir)
+                    if not _git_switch_main(sm_dir):
+                        ui.warn(f"{sm}: falha ao alternar para main.")
+                        rc = 1
         targets = list(REPOS) + [d for d, _ in PRIVATE_REPOS]
         for rel in targets:
             if SKIP_OSS and _is_oss_path(rel):
@@ -323,32 +399,44 @@ def cmd_main(_args: argparse.Namespace) -> int:
                 ui.sub(f"{rel} -> main")
                 if not _git_switch_main(repo_dir):
                     ui.warn(f"{rel}: falha ao alternar para main.")
+                    rc = 1
             else:
                 ui.info(f"{rel}: nao clonado, pulando.")
-    ui.ok("Repositorios ativos configurados na branch main!")
-    return 0
+    if rc == 0:
+        ui.ok("Repositorios ativos configurados na branch main!")
+    return rc
 
 
 def cmd_pull(_args: argparse.Namespace) -> int:
-    cmd_main(_args)
+    rc = cmd_main(_args)
     if IS_ENVIRONMENT:
         ui.step("Atualizando submodulos publicos...")
-        _run(["git", "submodule", "update", "--remote", "--merge"])
+        sm_res = _run(["git", "submodule", "update", "--remote", "--merge"])
+        if sm_res.returncode != 0:
+            ui.warn(f"Falha ao atualizar submodulos publicos (exit {sm_res.returncode}).")
+            rc = rc or sm_res.returncode
         for rel in ALL_REPOS:
             repo_dir = ROOT / rel
             if _has_git_marker(repo_dir):
                 ui.sub(f"Pulling {rel}...")
                 if not _git_pull(repo_dir):
                     ui.warn(f"{rel}: pull falhou.")
+                    rc = rc or 1
         home = Path.home()
         osh = Path(os.environ.get("OSH") or (home / ".oh-my-bash"))
         if osh.is_dir():
             ui.sub("Pulling Oh-My-Bash...")
-            _run(["git", "-C", str(osh), "pull", "--ff-only"], capture=True)
+            res = _run(["git", "-C", str(osh), "pull", "--ff-only"], capture=True)
+            if res.returncode != 0:
+                _report_git_failure("Oh-My-Bash pull falhou", res)
+                rc = rc or res.returncode
         zsh = Path(os.environ.get("ZSH") or (home / ".oh-my-zsh"))
         if zsh.is_dir():
             ui.sub("Pulling Oh-My-Zsh...")
-            _run(["git", "-C", str(zsh), "pull", "--ff-only"], capture=True)
+            res = _run(["git", "-C", str(zsh), "pull", "--ff-only"], capture=True)
+            if res.returncode != 0:
+                _report_git_failure("Oh-My-Zsh pull falhou", res)
+                rc = rc or res.returncode
     elif PRIVATE_REPOS:
         if not HAS_GITMODULES_GUARD or (ROOT / ".gitmodules").is_file():
             ui.step("Sincronizando submodulos publicos...")
@@ -358,6 +446,7 @@ def cmd_pull(_args: argparse.Namespace) -> int:
                     ui.sub(f"Pulling {sm}...")
                     if not _git_pull(sm_dir):
                         ui.warn(f"Falha ao atualizar {sm}")
+                        rc = rc or 1
         ui.step("Atualizando repositorios privados...")
         for rel, _ in PRIVATE_REPOS:
             if SKIP_OSS and _is_oss_path(rel):
@@ -367,15 +456,21 @@ def cmd_pull(_args: argparse.Namespace) -> int:
                 ui.sub(f"Pulling {rel}...")
                 if not _git_pull(repo_dir):
                     ui.warn(f"Falha ao atualizar {rel}")
+                    rc = rc or 1
     else:
         ui.step("Sincronizando submodulos com os branches remotos...")
-        _run(["git", "submodule", "update", "--remote", "--merge"])
-    ui.ok("Sincronizacao concluida!")
-    return 0
+        sm_res = _run(["git", "submodule", "update", "--remote", "--merge"])
+        if sm_res.returncode != 0:
+            ui.warn(f"Falha ao sincronizar submodulos (exit {sm_res.returncode}).")
+            rc = rc or sm_res.returncode
+    if rc == 0:
+        ui.ok("Sincronizacao concluida!")
+    return rc
 
 
 def cmd_uped(_args: argparse.Namespace) -> int:
     ui.step("Atualizando a Suite de Editores (git pull --ff-only)...")
+    rc = 0
     for ed in EDITORS:
         ed_dir = ROOT / ed
         if _has_git_marker(ed_dir):
@@ -383,14 +478,17 @@ def cmd_uped(_args: argparse.Namespace) -> int:
             res = _run(["git", "-C", str(ed_dir), "pull", "--ff-only"])
             if res.returncode != 0:
                 ui.warn(f"{ed}: git pull falhou.")
+                rc = rc or res.returncode
         else:
             ui.info(f"{ed}: nao inicializado, pulando.")
-    ui.ok("Suite de Editores atualizada")
-    return 0
+    if rc == 0:
+        ui.ok("Suite de Editores atualizada")
+    return rc
 
 
 def cmd_upgit(_args: argparse.Namespace) -> int:
     ui.step("Atualizando repositorios Git...")
+    rc = 0
     for repo_dir in _iter_git_repos(ROOT):
         rel = repo_dir.relative_to(ROOT).as_posix() or "."
         if SKIP_OSS and _is_oss_path(rel):
@@ -398,21 +496,28 @@ def cmd_upgit(_args: argparse.Namespace) -> int:
         ui.sub(rel)
         if not _git_pull(repo_dir):
             ui.warn(f"Falha ao atualizar {rel}")
-    ui.ok("Repositorios Git atualizados!")
-    return 0
+            rc = rc or 1
+    if rc == 0:
+        ui.ok("Repositorios Git atualizados!")
+    return rc
 
 
 def cmd_status(_args: argparse.Namespace) -> int:
+    rc = 0
     if IS_ENVIRONMENT:
         ui.banner("Hub Orquestrador")
         ui.sub(f"[{_git_branch(ROOT)}] Environment:")
-        _run(["git", "status", "-s"])
+        res = _run(["git", "status", "-s"])
+        if res.returncode != 0:
+            rc = rc or res.returncode
         ui.banner("O Quarteto de Infraestrutura")
         for rel in REPOS:
             repo_dir = ROOT / rel
             if _has_git_marker(repo_dir):
                 ui.sub(f"[{_git_branch(repo_dir)}] {rel}:")
-                _run(["git", "-C", str(repo_dir), "status", "-s"])
+                res = _run(["git", "-C", str(repo_dir), "status", "-s"])
+                if res.returncode != 0:
+                    rc = rc or res.returncode
             else:
                 ui.info(f"[nao clonado] {rel}")
         ui.banner("A Suite de Editores")
@@ -420,24 +525,30 @@ def cmd_status(_args: argparse.Namespace) -> int:
             ed_dir = ROOT / ed
             if _has_git_marker(ed_dir):
                 ui.sub(f"[{_git_branch(ed_dir)}] {ed}:")
-                _run(["git", "-C", str(ed_dir), "status", "-s"])
+                res = _run(["git", "-C", str(ed_dir), "status", "-s"])
+                if res.returncode != 0:
+                    rc = rc or res.returncode
             else:
                 ui.info(f"[nao clonado] {ed}")
-        return 0
+        return rc
 
     if not HAS_GITMODULES_GUARD or (ROOT / ".gitmodules").is_file():
         ui.step("Submodulos Publicos")
-        _run(["git", "submodule", "status"])
+        res = _run(["git", "submodule", "status"])
+        if res.returncode != 0:
+            rc = rc or res.returncode
     if PRIVATE_REPOS:
         ui.step("Repositorios Privados")
         for rel, _ in PRIVATE_REPOS:
             repo_dir = ROOT / rel
             if _has_git_marker(repo_dir):
                 print(f"[{_git_branch(repo_dir)}] {rel}:")
-                _run(["git", "-C", str(repo_dir), "status", "-s"])
+                res = _run(["git", "-C", str(repo_dir), "status", "-s"])
+                if res.returncode != 0:
+                    rc = rc or res.returncode
             else:
                 print(f"[nao clonado] {rel} (privado)")
-    return 0
+    return rc
 
 
 def cmd_hooks(_args: argparse.Namespace) -> int:
@@ -449,17 +560,25 @@ def cmd_hooks(_args: argparse.Namespace) -> int:
                     entry.chmod(0o755)
                 except OSError:
                     pass
-    _run(["git", "config", "core.hooksPath", ".githooks"], capture=True)
+    rc = 0
+    res = _run(["git", "config", "core.hooksPath", ".githooks"], capture=True)
+    if res.returncode != 0:
+        _report_git_failure("Falha ao configurar core.hooksPath", res)
+        rc = res.returncode or 1
     if HOOKS_IN_PRIVATE:
         for rel, _ in PRIVATE_REPOS:
             repo_dir = ROOT / rel
             if _has_git_marker(repo_dir):
-                _run(
+                sub_res = _run(
                     ["git", "-C", str(repo_dir), "config", "core.hooksPath", ".githooks"],
                     capture=True,
                 )
-    ui.ok("Hooks configurados com sucesso em .githooks!")
-    return 0
+                if sub_res.returncode != 0:
+                    _report_git_failure(f"{rel}: falha ao configurar core.hooksPath", sub_res)
+                    rc = rc or (sub_res.returncode or 1)
+    if rc == 0:
+        ui.ok("Hooks configurados com sucesso em .githooks!")
+    return rc
 
 
 def _check_sh_syntax(files: Sequence[Path], sh_bin: str) -> int:
@@ -496,6 +615,10 @@ def cmd_test(_args: argparse.Namespace) -> int:
                 exclude_dirs=frozenset({".git", ".venv", "node_modules"}),
                 exclude_prefixes=TEST_SH_EXCLUDES,
             )
+            if SKIP_OSS:
+                sh_files = [
+                    p for p in sh_files if not _is_oss_path(p.relative_to(ROOT).as_posix())
+                ]
             rc = _check_sh_syntax(sh_files, sh_bin)
             if rc != 0:
                 return rc
@@ -506,22 +629,33 @@ def cmd_test(_args: argparse.Namespace) -> int:
                 if rc != 0:
                     return rc
 
+    py = [sys.executable, "-B", "-X", "utf8"]
+    test_sync = ROOT / ".scripts" / "test-sync-template.py"
+    if test_sync.is_file():
+        res = _run([*py, str(test_sync)])
+        if res.returncode != 0:
+            return res.returncode
+
+    make_bin = _find_make()
+    if (ROOT / "Template" / "tests").is_dir():
+        res = _run([make_bin, "test"], cwd=ROOT / "Template")
+        if res.returncode != 0:
+            return res.returncode
+
     if IS_ENVIRONMENT:
-        test_sync = ROOT / ".scripts" / "test-sync-template.py"
-        if test_sync.is_file():
-            res = _run([sys.executable, "-B", "-X", "utf8", str(test_sync)])
-            if res.returncode != 0:
-                return res.returncode
-        make_bin = _find_make()
-        if (ROOT / "Template" / "tests").is_dir():
-            res = _run([make_bin, "test"], cwd=ROOT / "Template")
-            if res.returncode != 0:
-                return res.returncode
-        cmd_doctest_optional(_args)
+        rc = cmd_doctest_optional(_args)
+        if rc != 0:
+            return rc
         if (ROOT / "Shell").is_dir():
             res = _run([make_bin, "test"], cwd=ROOT / "Shell")
             if res.returncode != 0:
                 return res.returncode
+
+    tasks_dir = ROOT / ".scripts" / "tasks"
+    if tasks_dir.is_dir():
+        res = _run([*py, str(tasks_dir), "check-bytecode"])
+        if res.returncode != 0:
+            return res.returncode
 
     ui.ok("Validacao de sintaxe aprovada!")
     return 0
@@ -537,12 +671,20 @@ def _run_env_audit() -> int:
             return 1
 
     ui.step("[1/7] Auditando Setup...")
-    if _run([*py, "Setup/.scripts/audit/all.py"]).returncode != 0:
-        return 1
+    setup_audit = ROOT / "Setup/.scripts/audit/all.py"
+    if setup_audit.is_file():
+        if _run([*py, str(setup_audit)]).returncode != 0:
+            return 1
+    else:
+        ui.info("Setup ausente neste clone; pulando.")
 
     ui.step("[2/7] Auditando Profile...")
-    if _run([*py, "Profile/.scripts/audit/all.py"]).returncode != 0:
-        return 1
+    profile_audit = ROOT / "Profile/.scripts/audit/all.py"
+    if profile_audit.is_file():
+        if _run([*py, str(profile_audit)]).returncode != 0:
+            return 1
+    else:
+        ui.info("Profile ausente neste clone; pulando.")
 
     ui.step("[3/7] Validando sintaxe do Shell...")
     if sh_bin and (ROOT / "Shell").is_dir():
@@ -574,8 +716,12 @@ def _run_env_audit() -> int:
         ui.info("Vault privado ausente neste clone; pulando.")
 
     ui.step("[5/7] Validando a Suite de Editores (Sintaxe & Headless)...")
-    if _run([make_bin, "test"], cwd=ROOT / "Editor/Helix").returncode != 0:
-        return 1
+    helix_dir = ROOT / "Editor/Helix"
+    if helix_dir.is_dir() and (helix_dir / "Makefile").is_file():
+        if _run([make_bin, "test"], cwd=helix_dir).returncode != 0:
+            return 1
+    else:
+        ui.info("Editor/Helix ausente neste clone; pulando.")
     if sh_bin and (ROOT / "Editor").is_dir():
         editor_sh = _iter_files(
             ROOT / "Editor",
@@ -586,14 +732,26 @@ def _run_env_audit() -> int:
             return 1
         ui.ok("Editor Shell Scripts: sintaxe POSIX OK")
     for ed in ("Editor/NeoVim", "Editor/Vim", "Editor/Emacs"):
-        if _run([make_bin, "test"], cwd=ROOT / ed).returncode != 0:
-            return 1
+        ed_dir = ROOT / ed
+        if ed_dir.is_dir() and (ed_dir / "Makefile").is_file():
+            if _run([make_bin, "test"], cwd=ed_dir).returncode != 0:
+                return 1
+        else:
+            ui.info(f"{ed} ausente neste clone; pulando.")
 
     ui.step("[6/7] Auditando Template...")
-    if _run([*py, "Template/.scripts/audit/all.py"]).returncode != 0:
+    template_audit = ROOT / "Template/.scripts/audit/all.py"
+    if not template_audit.is_file():
+        ui.err(f"Script obrigatorio ausente: {template_audit}")
+        return 1
+    if _run([*py, str(template_audit)]).returncode != 0:
         return 1
 
     ui.step("[7/7] Auditando skills, rules e AGENTS.md em todo o ecossistema...")
+    skills_audit = ROOT / "Template/.scripts/audit/skills.py"
+    if not skills_audit.is_file():
+        ui.err(f"Script obrigatorio ausente: {skills_audit}")
+        return 1
     for rel in (
         ".",
         "Shell",
@@ -604,15 +762,34 @@ def _run_env_audit() -> int:
         "Editor/Vim",
     ):
         if (ROOT / rel).is_dir():
-            if _run([*py, "Template/.scripts/audit/skills.py", "--root", rel]).returncode != 0:
+            if _run([*py, str(skills_audit), "--root", rel]).returncode != 0:
                 return 1
 
     ui.sub("[Trava] Verificando drift de arquivos sincronizados com Template...")
-    if _run([*py, ".scripts/sync-template.py", "--check", "--workspace-root", "."]).returncode != 0:
+    sync_script = ROOT / ".scripts/sync-template.py"
+    if not sync_script.is_file():
+        ui.err(f"Script obrigatorio ausente: {sync_script}")
+        return 1
+    if (
+        _run([
+            *py,
+            str(sync_script),
+            "--check",
+            "--template-dir",
+            str(_resolve_template_dir()),
+            "--workspace-root",
+            ".",
+        ]).returncode
+        != 0
+    ):
         return 1
 
     ui.sub("[Trava] Verificando ausencia de __pycache__ e *.py[cod] na arvore...")
-    if _run([*py, ".scripts/tasks", "check-bytecode"]).returncode != 0:
+    tasks_dir = ROOT / ".scripts/tasks"
+    if not tasks_dir.is_dir():
+        ui.err(f"Modulo obrigatorio ausente: {tasks_dir}")
+        return 1
+    if _run([*py, str(tasks_dir), "check-bytecode"]).returncode != 0:
         return 1
 
     ui.ok("Todas as auditorias estaticas aprovadas")
@@ -638,6 +815,9 @@ def cmd_audit(_args: argparse.Namespace) -> int:
 
     if CHECK_SUBMODULES_IN_AUDIT and (ROOT / ".gitmodules").is_file():
         sm_res = _run(["git", "submodule", "status"], capture=True)
+        if sm_res.returncode != 0:
+            _report_git_failure("git submodule status falhou", sm_res)
+            return sm_res.returncode or 1
         for line in (sm_res.stdout or "").splitlines():
             parts = line.split()
             if parts and parts[0].startswith("U"):
@@ -666,6 +846,9 @@ def cmd_audit(_args: argparse.Namespace) -> int:
                 return 1
 
     tracked_res = _run(["git", "ls-files"], capture=True)
+    if tracked_res.returncode != 0:
+        _report_git_failure("git ls-files falhou", tracked_res)
+        return tracked_res.returncode or 1
     tracked = [ln for ln in (tracked_res.stdout or "").splitlines() if ln]
     bad_temp = [p for p in tracked if TEMP_FILE_RE.search(p)]
     if bad_temp:
@@ -676,11 +859,7 @@ def cmd_audit(_args: argparse.Namespace) -> int:
         fp = ROOT / rel
         if not fp.is_file():
             continue
-        try:
-            data = fp.read_bytes()
-        except OSError:
-            continue
-        if CONFLICT_MARKER_RE.search(data):
+        if _has_conflict_marker(fp):
             ui.err(f"Marcador de conflito encontrado em: {rel}")
             return 1
 
@@ -727,9 +906,13 @@ def cmd_prettier(args: argparse.Namespace) -> int:
         if (portfolio_dir / "Makefile").is_file():
             if check_mode:
                 if (portfolio_dir / "node_modules").is_dir():
-                    _run([_find_make(), "lint"], cwd=portfolio_dir)
+                    res = _run([_find_make(), "lint"], cwd=portfolio_dir)
+                    if res.returncode != 0:
+                        return res.returncode
             else:
-                _run([_find_make(), "format"], cwd=portfolio_dir)
+                res = _run([_find_make(), "format"], cwd=portfolio_dir)
+                if res.returncode != 0:
+                    return res.returncode
 
     if check_mode:
         ui.ok("Formatacao 100% em conformidade!")
@@ -740,13 +923,17 @@ def cmd_prettier(args: argparse.Namespace) -> int:
 
 def cmd_clean(_args: argparse.Namespace) -> int:
     ui.step(f"Limpando artefatos, caches e ambientes virtuais em {HUB_NAME}...")
+    rc = 0
     make_bin = _find_make()
     for rel in CLEAN_SUBDIRS:
         if SKIP_OSS and _is_oss_path(rel):
             continue
         sub_dir = ROOT / rel
         if (sub_dir / "Makefile").is_file():
-            _run([make_bin, "clean"], cwd=sub_dir, capture=True)
+            res = _run([make_bin, "clean"], cwd=sub_dir, capture=True)
+            if res.returncode != 0:
+                _report_git_failure(f"{rel}: make clean falhou", res)
+                rc = rc or (res.returncode or 1)
 
     _remove_tree(ROOT / ".venv")
     for extra in CLEAN_EXTRA_DIRS:
@@ -764,12 +951,21 @@ def cmd_clean(_args: argparse.Namespace) -> int:
                 keep.append(d)
         dirnames[:] = keep
 
-    ui.ok(f"Limpeza de {HUB_NAME} concluida!")
-    return 0
+    if rc == 0:
+        ui.ok(f"Limpeza de {HUB_NAME} concluida!")
+    return rc
 
 
 def cmd_sync_template(args: argparse.Namespace) -> int:
-    cmd = [sys.executable, "-B", "-X", "utf8", str(ROOT / ".scripts/sync-template.py")]
+    cmd = [
+        sys.executable,
+        "-B",
+        "-X",
+        "utf8",
+        str(ROOT / ".scripts/sync-template.py"),
+        "--template-dir",
+        str(_resolve_template_dir()),
+    ]
     if args.check:
         cmd.append("--check")
     cmd.extend(["--workspace-root", "."])
@@ -813,11 +1009,17 @@ def cmd_scaffold(args: argparse.Namespace) -> int:
     ui.step(f"Scaffolding novo repositorio em {target}...")
     target.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "Template", target, dirs_exist_ok=True)
-    _run(["git", "init"], cwd=target, capture=True)
+    init_res = _run(["git", "init"], cwd=target, capture=True)
+    if init_res.returncode != 0:
+        _report_git_failure("git init falhou", init_res)
+        return init_res.returncode or 1
     init_sh = target / "init.sh"
     sh_bin = _find_sh()
     if init_sh.is_file() and sh_bin:
-        _run([sh_bin, str(init_sh), name, desc, app], cwd=target, capture=True)
+        sh_res = _run([sh_bin, str(init_sh), name, desc, app], cwd=target, capture=True)
+        if sh_res.returncode != 0:
+            _report_git_failure("init.sh falhou (arquivo preservado)", sh_res)
+            return sh_res.returncode or 1
         init_sh.unlink(missing_ok=True)
     if os.name != "nt":
         for folder in (".githooks", ".scripts/audit"):
@@ -835,7 +1037,10 @@ def cmd_scaffold(args: argparse.Namespace) -> int:
                 ui_sh.chmod(0o755)
             except OSError:
                 pass
-    _run(["git", "config", "core.hooksPath", ".githooks"], cwd=target, capture=True)
+    cfg_res = _run(["git", "config", "core.hooksPath", ".githooks"], cwd=target, capture=True)
+    if cfg_res.returncode != 0:
+        _report_git_failure("Falha ao configurar core.hooksPath", cfg_res)
+        return cfg_res.returncode or 1
     ui.ok(f"Repositorio {name} scaffolded em {target}")
     return 0
 

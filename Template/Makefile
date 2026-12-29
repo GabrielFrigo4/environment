@@ -16,7 +16,6 @@ PYTHON        ?= $(_PY_$(OS))
 PY               = $(PYTHON) -B -X utf8
 TASKS            = $(PY) .scripts/tasks
 UI               = $(PY) .scripts/_ui.py
-DOCTEST_OPTIONAL = $(PY) -c "import sys, subprocess; sys.exit(subprocess.call([sys.executable, '-B', '-X', 'utf8', '.scripts/tasks', 'doctest']) if sys.version_info >= (3, 11) else 0)"
 
 LOCAL_PHONY      =
 ACTIONS_REPOS    = .
@@ -141,7 +140,7 @@ post-release:
 ### ================================
 check:
 	$(UI) step "Validando integridade e sintaxe de shell scripts..."
-	$(PY) -c "import os, shutil, subprocess, sys; sh = shutil.which('bash') or shutil.which('zsh') or shutil.which('sh'); skip = {'.git', '.venv', 'node_modules'}; files = [os.path.join(r, f) for r, dirs, fs in os.walk('.') for f in fs if f.endswith('.sh') and (dirs.__setitem__(slice(None), [d for d in dirs if d not in skip]) or True)]; rc = 0 if (not sh or not files) else subprocess.call([sh, '-n', *files]); sys.exit(rc)"
+	$(PY) -c "import os, shutil, subprocess, sys; bad = ('/system32/bash.exe', '/windowsapps/'); paths = os.environ.get('PATH', '').split(os.pathsep); cands = [p for n in ('bash', 'zsh', 'sh') for d in paths if d for p in [shutil.which(n, path=d)] if p and not any(b in p.replace(chr(92), '/').lower() for b in bad)]; sh = cands[0] if cands else None; skip = {'.git', '.venv', 'node_modules'}; files = sorted(os.path.join(r, f) for r, dirs, fs in os.walk('.') for f in fs if f.endswith('.sh') and (dirs.__setitem__(slice(None), [d for d in dirs if d not in skip]) or True)); rcs = [subprocess.call([sh, '-n', '--', f]) for f in files] if sh else []; sys.exit(1 if any(rcs) else 0)"
 	$(UI) ok "Validação estática aprovada"
 
 test:

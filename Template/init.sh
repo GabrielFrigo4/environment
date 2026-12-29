@@ -38,15 +38,79 @@ fi
 
 [ -z "${_app}" ] && _app="$(printf "%s" "${_name}" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')"
 
+_py=""
+for _cand in python3 python; do
+	if command -v "${_cand}" > "/dev/null" 2>&1 && "${_cand}" -c "import sys; sys.exit(0)" > "/dev/null" 2>&1; then
+		_py="${_cand}"
+		break
+	fi
+done
+
+_replace_markers() {
+	_rm_file="$1"
+	if [ -n "${_py}" ]; then
+		INIT_NAME="${_name}" INIT_DESC="${_desc}" INIT_APP="${_app}" "${_py}" -B -c '
+import os, sys, tempfile
+path = sys.argv[1]
+pairs = (
+    ("{{PROJECT_NAME}}", os.environ["INIT_NAME"]),
+    ("{{PROJECT_DESCRIPTION}}", os.environ["INIT_DESC"]),
+    ("{{APP_NAME}}", os.environ["INIT_APP"]),
+    ("{{APP}}", os.environ["INIT_APP"]),
+)
+with open(path, "r", encoding="utf-8", newline="") as fh:
+    data = fh.read()
+updated = data
+for key, val in pairs:
+    updated = updated.replace(key, val)
+if updated != data:
+    mode = os.stat(path).st_mode & 0o777
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)), prefix=".init-")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as out:
+            out.write(updated)
+        os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    except Exception:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+' "${_rm_file}"
+	else
+		_rm_tmp="$(mktemp "${_rm_file}.XXXXXX")"
+		if INIT_NAME="${_name}" INIT_DESC="${_desc}" INIT_APP="${_app}" awk '
+function replace_all(str, old, new,    out, pos, olen) {
+	out = ""
+	olen = length(old)
+	while ((pos = index(str, old)) > 0) {
+		out = out substr(str, 1, pos - 1) new
+		str = substr(str, pos + olen)
+	}
+	return out str
+}
+{
+	s = $0
+	s = replace_all(s, "{{PROJECT_NAME}}", ENVIRON["INIT_NAME"])
+	s = replace_all(s, "{{PROJECT_DESCRIPTION}}", ENVIRON["INIT_DESC"])
+	s = replace_all(s, "{{APP_NAME}}", ENVIRON["INIT_APP"])
+	s = replace_all(s, "{{APP}}", ENVIRON["INIT_APP"])
+	print s
+}
+' "${_rm_file}" > "${_rm_tmp}"; then
+			mv -f "${_rm_tmp}" "${_rm_file}"
+		else
+			rm -f "${_rm_tmp}"
+			return 1
+		fi
+	fi
+}
+
 _ui_step "Inicializando projeto '${_name}' (${_app})..."
 
 _ui_sub "Substituindo marcadores declarativos..."
 for _file in "${_dir}/README.md" "${_dir}/TODO.md" "${_dir}/Makefile" "${_dir}/AGENTS.md"; do
 	if [ -f "${_file}" ]; then
-		sed -i "s/{{PROJECT_NAME}}/${_name}/g" "${_file}"
-		sed -i "s/{{PROJECT_DESCRIPTION}}/${_desc}/g" "${_file}"
-		sed -i "s/{{APP_NAME}}/${_app}/g" "${_file}"
-		sed -i "s/{{APP}}/${_app}/g" "${_file}"
+		_replace_markers "${_file}"
 	fi
 done
 

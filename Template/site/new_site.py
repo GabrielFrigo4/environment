@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# ----------------------------------------------------------------
+# Scaffolding: Ecosystem Static Site Generator
+# ----------------------------------------------------------------
 """Generate a new static ecosystem site from Environment/Template/site/."""
 
 from __future__ import annotations
@@ -8,6 +11,7 @@ import html
 import io
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 from string import Template
@@ -51,7 +55,7 @@ def _render_template(src: Path, dst: Path, values: dict[str, str], mode: str) ->
     leftovers = sorted(set(PLACEHOLDER_RE.findall(rendered)))
     if leftovers:
         raise RuntimeError(f"Placeholders residuais em {dst.name}: {', '.join(leftovers)}")
-    dst.write_text(rendered, encoding="utf-8")
+    dst.write_text(rendered, encoding="utf-8", newline="\n")
 
 
 def _rasterize_og_png(svg_path: Path, png_path: Path) -> tuple[bool, str]:
@@ -59,14 +63,24 @@ def _rasterize_og_png(svg_path: Path, png_path: Path) -> tuple[bool, str]:
         import pypdfium2 as pdfium
         from weasyprint import HTML
     except ImportError as exc:
-        return False, f"pipeline PDF/raster indisponivel ({exc.name}); og.svg preservado."
+        rsvg = shutil.which("rsvg-convert")
+        if rsvg:
+            try:
+                subprocess.run(
+                    [rsvg, "-w", str(OG_WIDTH), "-h", str(OG_HEIGHT), "-o", str(png_path), str(svg_path)],
+                    check=True,
+                )
+            except (subprocess.CalledProcessError, OSError) as rsvg_exc:
+                return False, f"falha ao executar rsvg-convert ({rsvg_exc}); og.svg preservado."
+            return True, f"og.png ({OG_WIDTH}x{OG_HEIGHT}) gerado via rsvg-convert."
+        return False, f"pipeline PDF/raster indisponivel ({exc.name}) e rsvg-convert ausente; og.svg preservado."
 
     html_doc = (
         "<!doctype html><html><head><meta charset='utf-8'>"
         f"<style>@page {{ size: {OG_WIDTH}px {OG_HEIGHT}px; margin: 0; }}"
         f"html, body {{ margin: 0; padding: 0; width: {OG_WIDTH}px; height: {OG_HEIGHT}px; overflow: hidden; }}"
         f"img {{ display: block; width: {OG_WIDTH}px; height: {OG_HEIGHT}px; }}</style>"
-        f"</head><body><img src='file://{svg_path.resolve()}'></body></html>"
+        f"</head><body><img src='{svg_path.resolve().as_uri()}'></body></html>"
     )
     pdf_bytes = HTML(string=html_doc, base_url=str(svg_path.parent)).write_pdf()
     doc = pdfium.PdfDocument(io.BytesIO(pdf_bytes))
@@ -151,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"\nSite gerado em: {dest}")
     print(f"Preview local : python3 -m http.server 8095 --bind 127.0.0.1 --directory \"{dest}\"")
     print(f"sync_sites.py : \"{rel_dest}\",")
-    print(f"preview.py    : (\"{args.slug}\", \"{args.title}\", 8095, \"{rel_dest}\"),")
+    print(f"preview.py    : SiteSpec(\"{args.slug}\", 8095, \"{rel_dest}\", \"https://{domain}\", \"{args.title}\"),")
     return 0
 
 

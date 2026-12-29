@@ -43,6 +43,8 @@ def _git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
         ["git", "-C", str(repo), *args],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         env=testing.build_test_env(),
         check=True,
     )
@@ -87,6 +89,8 @@ class TestCommitMsg(unittest.TestCase):
     def test_normalize_commit_subject(self) -> None:
         """Normalize valid types, scopes, whitespace, unknown types, and exemptions."""
         self.assertEqual(commit_msg.normalize_commit_subject("FIX(hooks):  trim"), "fix(hooks): trim")
+        self.assertEqual(commit_msg.normalize_commit_subject("FEAT!:  break api"), "feat!: break api")
+        self.assertEqual(commit_msg.normalize_commit_subject("FIX(ci/cd)!:  drop v1"), "fix(ci/cd)!: drop v1")
         self.assertEqual(commit_msg.normalize_commit_subject("plain summary"), "chore: plain summary")
         self.assertEqual(commit_msg.normalize_commit_subject("bogus: keep"), "chore: bogus: keep")
         self.assertEqual(commit_msg.normalize_commit_subject("Merge branch 'main'"), "Merge branch 'main'")
@@ -114,11 +118,15 @@ class TestCommitMsg(unittest.TestCase):
     def test_validate_message_rules(self) -> None:
         """Accept valid semantic and special messages while rejecting invalid inputs."""
         self.assertEqual(commit_msg.validate_message("feat(ci): add shared gate\n# ignored\n"), [])
+        self.assertEqual(commit_msg.validate_message("feat!: breaking contract change\n"), [])
+        self.assertEqual(commit_msg.validate_message("fix(ci/cd): handle shallow clones\n"), [])
         self.assertEqual(commit_msg.validate_message("Merge pull request #1"), [])
         self.assertEqual(commit_msg.validate_message("Revert \"fix: y\""), [])
         self.assertEqual(commit_msg.validate_message("fixup! something"), [])
         self.assertEqual(commit_msg.validate_message("squash! something"), [])
         self.assertTrue(commit_msg.validate_message("# comment only\n"))
+        self.assertTrue(commit_msg.validate_message("\nfeat: empty first line\n"))
+        self.assertTrue(commit_msg.validate_message("MergeWithoutSpace"))
         self.assertTrue(commit_msg.validate_message("fix: a"))
         self.assertTrue(commit_msg.validate_message("invalid subject without colon"))
 
@@ -152,6 +160,10 @@ class TestPolicy(unittest.TestCase):
         self.assertTrue(policy.is_prohibited_artifact("vault_env_tmp.bat"))
         self.assertFalse(policy.is_prohibited_artifact("node_modules/.DS_Store"))
         self.assertFalse(policy.is_prohibited_artifact(".venv/x.pyc"))
+        self.assertFalse(policy.is_prohibited_artifact("venv/x.pyc"))
+        self.assertFalse(policy.is_prohibited_artifact("docs/vault_env_notes.md"))
+        self.assertFalse(policy.is_prohibited_artifact("my_Thumbs.db"))
+        self.assertTrue(policy.is_prohibited_artifact("Thumbs.db"))
 
         self.assertTrue(policy.is_sensitive_vault_path("ssh/id.key"))
         self.assertTrue(policy.is_sensitive_vault_path("tokens/api.txt"))
@@ -170,6 +182,8 @@ class TestPolicy(unittest.TestCase):
             root = Path(tmp)
             _init_repo(root)
             _write_text(root / "bad.sh", f"#!/bin/sh\necho '{bad_octal}'\n{bad_redir}\necho {bad_home}\n{bad_banner}")
+            _write_text(root / "bad_env.sh", "#!/usr/bin/envfoo\necho nope\n")
+            _write_text(root / "svc.sh", "#!/sbin/openrc-run\ndepend() { :; }\n")
             _write_text(root / ".githooks" / "pre-commit", f"#!/usr/bin/env sh\n{bad_redir}\n")
             _write_text(root / ".scripts" / "audit" / "check.py", f"X = '{bad_octal}'\n")
             _write_text(root / "Template" / ".scripts" / "lib" / "policy.py", f"X = '{bad_octal}'\n")
@@ -179,7 +193,9 @@ class TestPolicy(unittest.TestCase):
             with _chdir(root):
                 tracked = policy.ls_files()
                 findings = policy.audit_static_policy(tracked)
-                self.assertEqual(len(findings["shebang"]), 1)
+                self.assertEqual(len(findings["shebang"]), 2)
+                self.assertTrue(any("bad_env.sh" in item for item in findings["shebang"]))
+                self.assertFalse(any("svc.sh" in item for item in findings["shebang"]))
                 self.assertEqual(findings["octal"], ["bad.sh:2"])
                 self.assertEqual(findings["redirect"], ["bad.sh:3"])
                 self.assertEqual(findings["identity"], ["bad.sh:4"])
@@ -210,9 +226,10 @@ class TestPolicy(unittest.TestCase):
                 self.assertIn("run.sh", staged)
                 self.assertEqual((vault / "run.sh").read_bytes(), b"#!/usr/bin/env sh\necho ok\n")
                 self.assertEqual((vault / "notes.md").read_bytes(), b"line  \n")
-                self.assertEqual(stat.S_IMODE((vault / "run.sh").stat().st_mode), 0o700)
-                self.assertEqual(stat.S_IMODE((vault / "cfg.yml").stat().st_mode), 0o600)
-                self.assertEqual(stat.S_IMODE((vault / "notes.md").stat().st_mode), 0o600)
+                if os.name != "nt":
+                    self.assertEqual(stat.S_IMODE((vault / "run.sh").stat().st_mode), 0o700)
+                    self.assertEqual(stat.S_IMODE((vault / "cfg.yml").stat().st_mode), 0o600)
+                    self.assertEqual(stat.S_IMODE((vault / "notes.md").stat().st_mode), 0o600)
                 mode_errors, crlf_errors, _, _ = policy.audit_modes_and_eol()
                 self.assertEqual(mode_errors, [])
                 self.assertEqual(crlf_errors, [])
@@ -223,18 +240,19 @@ class TestSyntax(unittest.TestCase):
 
     def test_resolve_luac_prefers_highest_version(self) -> None:
         """Select direct luac first, otherwise the highest luacX.Y binary."""
+        suffix = ".exe" if os.name == "nt" else ""
         with tempfile.TemporaryDirectory() as tmp:
             bindir = Path(tmp)
-            for name in ("luac5.1", "luac5.4", "luac5.3"):
+            for name in (f"luac5.1{suffix}", f"luac5.4{suffix}", f"luac5.3{suffix}"):
                 exe = bindir / name
                 _write_text(exe, "#!/usr/bin/env sh\nexit 0\n")
                 os.chmod(exe, 0o755)
             with mock.patch.dict(os.environ, {"PATH": str(bindir)}):
-                self.assertEqual(Path(syntax.resolve_luac() or "").name, "luac5.4")
-                direct = bindir / "luac"
+                self.assertEqual(Path(syntax.resolve_luac() or "").name.lower(), f"luac5.4{suffix}")
+                direct = bindir / f"luac{suffix}"
                 _write_text(direct, "#!/usr/bin/env sh\nexit 0\n")
                 os.chmod(direct, 0o755)
-                self.assertEqual(Path(syntax.resolve_luac() or "").name, "luac")
+                self.assertEqual(Path(syntax.resolve_luac() or "").name.lower(), f"luac{suffix}")
 
     def test_classify_and_run_syntax_checks(self) -> None:
         """Handle missing sh safely and reject broken Python without bytecode."""
@@ -304,6 +322,13 @@ class TestSelectiveTesting(unittest.TestCase):
                 self.assertEqual(
                     testing.find_matching_tests(["test/test_archive.py"], cands),
                     ["test/test_archive.py"],
+                )
+                _write_text(root / "Template" / ".scripts" / "_ui.py", "X = 1\n")
+                _write_text(root / "Template" / "tests" / "test_ui.py", "pass\n")
+                ui_cands = testing.find_candidate_tests([*paths, "Template/tests/test_ui.py"])
+                self.assertEqual(
+                    testing.find_matching_tests(["Template/.scripts/_ui.py"], ui_cands),
+                    ["Template/tests/test_ui.py"],
                 )
 
     def test_doctest_detection_and_real_modules(self) -> None:
@@ -428,6 +453,8 @@ class TestSelectiveTesting(unittest.TestCase):
                 ["git", "config", "--file", str(outer_git / "config"), "--get", "core.bare"],
                 env=clean,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
             ).strip()
             self.assertEqual(bare, "false")
 
@@ -437,6 +464,9 @@ class TestShimsEndToEnd(unittest.TestCase):
 
     def test_pre_commit_shim_skips_windowsapps_and_runs_post_checks(self) -> None:
         """Skip WindowsApps stub, pass clean staged files, and execute post-checks slot."""
+        sh_bin = shutil.which("sh")
+        if not sh_bin:
+            self.skipTest("sh not installed")
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             repo = tmp_path / "Demo"
@@ -463,11 +493,13 @@ class TestShimsEndToEnd(unittest.TestCase):
             env = dict(os.environ)
             env["PATH"] = f"{fake_win}{os.pathsep}{env.get('PATH', '')}"
             res = subprocess.run(
-                [str(hook_path)],
+                [sh_bin, str(hook_path)],
                 cwd=str(repo),
                 env=env,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
             )
             self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
             self.assertTrue(marker.is_file())
@@ -481,6 +513,9 @@ class TestShimsEndToEnd(unittest.TestCase):
 
     def test_commit_msg_shim_from_subdirectory(self) -> None:
         """Resolve relative commit message paths before changing directory to repo root."""
+        sh_bin = shutil.which("sh")
+        if not sh_bin:
+            self.skipTest("sh not installed")
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "Demo"
             _init_repo(repo)
@@ -490,24 +525,31 @@ class TestShimsEndToEnd(unittest.TestCase):
             msg = sub / "msg.txt"
             _write_text(msg, "FEAT(demo):  works cleanly\n")
             res = subprocess.run(
-                [str(repo / ".githooks" / "commit-msg"), "msg.txt"],
+                [sh_bin, str(repo / ".githooks" / "commit-msg"), "msg.txt"],
                 cwd=str(sub),
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
             )
             self.assertEqual(res.returncode, 0, msg=res.stderr)
             self.assertEqual(msg.read_text(encoding="utf-8"), "feat(demo): works cleanly\n")
 
             empty_res = subprocess.run(
-                [str(repo / ".githooks" / "commit-msg")],
+                [sh_bin, str(repo / ".githooks" / "commit-msg")],
                 cwd=str(sub),
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
             )
             self.assertEqual(empty_res.returncode, 0)
 
     def test_pre_commit_shim_fails_closed_when_entrypoint_missing(self) -> None:
         """Exit non-zero when .scripts/hooks/pre_commit.py is absent."""
+        sh_bin = shutil.which("sh")
+        if not sh_bin:
+            self.skipTest("sh not installed")
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "Broken"
             _init_repo(repo)
@@ -515,7 +557,14 @@ class TestShimsEndToEnd(unittest.TestCase):
             hook.parent.mkdir(parents=True)
             shutil.copy2(_TEMPLATE_ROOT / ".githooks" / "pre-commit", hook)
             os.chmod(hook, 0o755)
-            res = subprocess.run([str(hook)], cwd=str(repo), capture_output=True, text=True)
+            res = subprocess.run(
+                [sh_bin, str(hook)],
+                cwd=str(repo),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
             self.assertNotEqual(res.returncode, 0)
             self.assertIn("Missing .scripts/hooks/pre_commit.py", res.stderr)
 

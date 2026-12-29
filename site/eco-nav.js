@@ -30,13 +30,31 @@
     return isLocalPreview() ? "http://127.0.0.1:" + site.port + "/" : site.domain;
   }
 
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeHttpUrl(value, fallback) {
+    var s = String(value || "").trim();
+    return /^https?:\/\//i.test(s) ? s : fallback;
+  }
+
   function renderEcoBar() {
     var mount = document.getElementById("eco-bar-mount");
     if (!mount) return;
     var active = document.body.getAttribute("data-site") || "";
     var linksHtml = SITES.map(function (s) {
       var cls = s.id === active ? ' class="is-active" aria-current="page"' : "";
-      return '<a data-eco="' + s.id + '" href="' + resolveHref(s) + '"' + cls + ">" + s.label + "</a>";
+      return (
+        '<a data-eco="' + escapeHtml(s.id) +
+        '" href="' + escapeHtml(resolveHref(s)) + '"' + cls + ">" +
+        escapeHtml(s.label) + "</a>"
+      );
     }).join("");
     mount.innerHTML =
       '<div class="eco-bar"><div class="eco-bar-inner">' +
@@ -48,10 +66,15 @@
   function renderFooter() {
     var mount = document.getElementById("eco-footer-mount");
     if (!mount) return;
-    var repoUrl = document.body.getAttribute("data-repo") || "https://github.com/GabrielFrigo4";
-    var repoLabel = document.body.getAttribute("data-repo-label") || "github.com/GabrielFrigo4";
+    var defaultRepo = "https://github.com/GabrielFrigo4";
+    var repoUrl = escapeHtml(safeHttpUrl(document.body.getAttribute("data-repo"), defaultRepo));
+    var repoLabel = escapeHtml(document.body.getAttribute("data-repo-label") || "github.com/GabrielFrigo4");
     var linksHtml = SITES.map(function (s) {
-      return '<a data-eco="' + s.id + '" href="' + resolveHref(s) + '">' + s.label + "</a>";
+      return (
+        '<a data-eco="' + escapeHtml(s.id) +
+        '" href="' + escapeHtml(resolveHref(s)) + '">' +
+        escapeHtml(s.label) + "</a>"
+      );
     }).join("");
     mount.innerHTML =
       '<footer class="site-footer"><div class="site-footer-inner">' +

@@ -63,7 +63,10 @@ class TestTasksCli(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             _install_tasks(repo)
-            _write_text(repo / "Makefile", 'help:\n\t_ui_help_cmd "demo" "Run demo"\n')
+            _write_text(
+                repo / "Makefile",
+                'help:\n\t_ui_help_cmd "demo" "Run demo"\n\t$(UI) help-cmd "build" "Build all"\n',
+            )
             env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
 
             probe = subprocess.run(
@@ -72,6 +75,8 @@ class TestTasksCli(unittest.TestCase):
                 env=env,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
             )
             self.assertEqual(probe.returncode, 0)
             self.assertEqual(probe.stdout.strip(), "ok")
@@ -82,9 +87,12 @@ class TestTasksCli(unittest.TestCase):
                 env=env,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
             )
             self.assertEqual(help_res.returncode, 0)
             self.assertIn("demo", help_res.stdout)
+            self.assertIn("build", help_res.stdout)
             self.assertFalse((repo / ".scripts" / "tasks" / "__pycache__").exists())
 
     def test_hooks_sets_modes_for_standard_and_vault_repos(self) -> None:
@@ -104,13 +112,16 @@ class TestTasksCli(unittest.TestCase):
             with _chdir(root), redirect_stdout(io.StringIO()):
                 rc = cli.main(["hooks", "Demo", "Vault", "Template", "Missing"])
             self.assertEqual(rc, 0)
-            self.assertEqual(stat.S_IMODE((normal / ".githooks" / "pre-commit").stat().st_mode), 0o755)
-            self.assertEqual(stat.S_IMODE((vault / ".githooks" / "pre-commit").stat().st_mode), 0o700)
-            self.assertEqual(stat.S_IMODE((plain_dir / ".githooks" / "commit-msg").stat().st_mode), 0o755)
+            if os.name != "nt":
+                self.assertEqual(stat.S_IMODE((normal / ".githooks" / "pre-commit").stat().st_mode), 0o755)
+                self.assertEqual(stat.S_IMODE((vault / ".githooks" / "pre-commit").stat().st_mode), 0o700)
+                self.assertEqual(stat.S_IMODE((plain_dir / ".githooks" / "commit-msg").stat().st_mode), 0o755)
             for repo in (normal, vault):
                 cfg = subprocess.check_output(
                     ["git", "-C", str(repo), "config", "--get", "core.hooksPath"],
                     text=True,
+                    encoding="utf-8",
+                    errors="replace",
                 ).strip()
                 self.assertEqual(cfg, ".githooks")
 
@@ -129,7 +140,8 @@ class TestTasksCli(unittest.TestCase):
             _write_text(root / "nested" / "keep.tmp", "x\n")
             outside = Path(tmp) / "outside_secret"
             _write_text(outside, "keep\n")
-            os.symlink(outside, root / "build")
+            if os.name != "nt":
+                os.symlink(outside, root / "build")
 
             with _chdir(root), redirect_stdout(io.StringIO()):
                 rc = cli.main(["clean", "--glob", "*.tmp", "--emacs"])
@@ -140,7 +152,8 @@ class TestTasksCli(unittest.TestCase):
             self.assertFalse((root / "sub" / "file.tmp").exists())
             self.assertFalse(autosave.exists())
             self.assertTrue((root / "nested" / "keep.tmp").is_file())
-            self.assertFalse((root / "build").is_symlink())
+            if os.name != "nt":
+                self.assertFalse((root / "build").is_symlink())
             self.assertTrue(outside.is_file())
 
             with _chdir(root), redirect_stdout(io.StringIO()):
@@ -228,7 +241,8 @@ class TestTasksCli(unittest.TestCase):
                     with mock.patch.object(cli.subprocess, "run", side_effect=fake_run):
                         with redirect_stdout(io.StringIO()):
                             self.assertEqual(cli.main(["prettier", "Vault"]), 0)
-            self.assertEqual(stat.S_IMODE((vault / "README.md").stat().st_mode), 0o600)
+            if os.name != "nt":
+                self.assertEqual(stat.S_IMODE((vault / "README.md").stat().st_mode), 0o600)
 
 
 if __name__ == "__main__":

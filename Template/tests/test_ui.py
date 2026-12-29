@@ -301,6 +301,8 @@ class TestTemplateUiShell(unittest.TestCase):
             ["sh", "-c", "\n".join(lines), "_", str(_SHELL_UI_SH_PATH)],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             check=True,
         )
         got = res.stdout.splitlines()

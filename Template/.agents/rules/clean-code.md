@@ -10,7 +10,7 @@ O código do ecossistema deve ser autoexplicativo, coeso e determinístico. Nome
 
 ## Taxonomia Tripartite de Comentários
 
-1. **Sistema (permitido):** shebangs (`#!/usr/bin/env sh`, `#!/usr/bin/env python3`), pragmas (`#pragma once`, `//go:embed`), diretivas de linter (`# shellcheck disable=...`, `# noqa`, `;;; -*- lexical-binding: t -*-`) e marcadores `# template:sync`.
+1. **Sistema (permitido):** shebangs (`#!/usr/bin/env sh`, `#!/usr/bin/env python3`), pragmas (`#pragma once`, diretivas de compilador/embed), diretivas de linter (`# shellcheck disable=...`, `# noqa`, `;;; -*- lexical-binding: t -*-`) e marcadores `# template:sync`.
 2. **Estrutural 64/32 (permitido):**
     - Cabeçalho de topo nas linhas 2 a 4 com exatamente 64 hífens (`# ----------------------------------------------------------------`).
     - Seções internas com réguas de 32 colunas (`### ================================` e `### --------------------------------`) e títulos em MAIÚSCULO sem parênteses ou colchetes.

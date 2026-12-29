@@ -6,6 +6,7 @@ on:
         paths:
             - "install.sh"
             - "Setup/windows/native/setup.ps1"
+            - "site/**"
             - ".github/workflows/pages.yml"
     workflow_dispatch:
 
@@ -34,11 +35,19 @@ jobs:
 
             - name: Build Static Site
               run: |
+                  set -eu
+                  rm -rf _site
                   mkdir -p _site
                   printf 'env.gabrielfrigo.dev.br\n' > _site/CNAME
-                  cp install.sh _site/index.html
+                  : > _site/.nojekyll
+                  for asset in index.html eco-nav.js eco-theme.css og.png og.svg; do
+                      cp "site/${asset}" "_site/${asset}"
+                  done
+                  cp install.sh _site/install.sh
                   if [ -f Setup/windows/native/setup.ps1 ]; then
+                      cp Setup/windows/native/setup.ps1 _site/install.ps1
                       cp Setup/windows/native/setup.ps1 _site/win
+                      cp Setup/windows/native/setup.ps1 _site/ps1
                   fi
 
             - name: Setup Pages

@@ -29,6 +29,8 @@ def _load_script_module(name: str, path: Path):
 
 audit_monoliths = _load_script_module("_template_audit_monoliths", SCRIPTS_DIR / "audit" / "monoliths.py")
 audit_syntax = _load_script_module("_template_audit_syntax", SCRIPTS_DIR / "audit" / "syntax.py")
+audit_comments = _load_script_module("_template_audit_comments", SCRIPTS_DIR / "audit" / "comments.py")
+audit_formats = _load_script_module("_template_audit_formats", SCRIPTS_DIR / "audit" / "formats.py")
 
 
 class FluaPolicyAndAuditTests(unittest.TestCase):
@@ -90,6 +92,43 @@ class CliSchemaTests(unittest.TestCase):
         self.assertEqual(payload["options"][0]["flags"], ["--json"])
         self.assertIn("check", payload["subcommands"])
         self.assertEqual(payload["subcommands"]["check"]["positionals"][0]["dest"], "target")
+
+
+class AuditRegressionTests(unittest.TestCase):
+    """Regression tests for comment docstring tracking and JSON vs JSONC parsing."""
+
+    def test_comments_single_line_docstring_does_not_swallow_following_lines(self) -> None:
+        lines = [
+            '"""Single-line summary."""',
+            "VALUE = 1",
+            "# narrative comment should be flagged",
+        ]
+        issues = audit_comments.check_code_lines(lines, ["#"], is_py=True, ext=".py")
+        self.assertEqual(len(issues), 1)
+        self.assertEqual(issues[0][0], 3)
+        self.assertEqual(issues[0][1], "NARRATIVE_COMMENT")
+
+    def test_formats_separates_strict_json_and_jsonc(self) -> None:
+        import io
+        from contextlib import redirect_stdout
+        from unittest import mock
+
+        sample_jsonc = '{\n  // line comment\n  "arr": [1, 2, /* blk */ ],\n  "s": "keep, ]",\n}\n'
+        cleaned = audit_formats.strip_jsonc(sample_jsonc)
+        parsed = json.loads(cleaned)
+        self.assertEqual(parsed, {"arr": [1, 2], "s": "keep, ]"})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "strict.json").write_text('{"a": 1,}\n', encoding="utf-8")
+            (root / "loose.jsonc").write_text(sample_jsonc, encoding="utf-8")
+            with mock.patch.object(sys, "argv", ["formats.py", "--root", tmp]), redirect_stdout(io.StringIO()) as buf:
+                with self.assertRaises(SystemExit) as ctx:
+                    audit_formats.main()
+            self.assertEqual(ctx.exception.code, 1)
+            out = buf.getvalue()
+            self.assertIn("[JSON] strict.json", out)
+            self.assertNotIn("loose.jsonc", out)
 
 
 if __name__ == "__main__":

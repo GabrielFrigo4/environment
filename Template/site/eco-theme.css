@@ -116,7 +116,7 @@ a:hover { text-decoration: underline; }
   font-weight: 700;
 }
 
-/* Site Topbar (identical height, font, spacing across all 9 sites) */
+/* Site Topbar (identical height, font, spacing across all ecosystem sites) */
 .site-header {
   position: sticky;
   top: 0;
@@ -239,7 +239,7 @@ main { flex: 1; }
   flex-wrap: wrap;
 }
 
-/* Buttons (100% uniform height, padding, radius, font across all 9 sites) */
+/* Buttons (100% uniform height, padding, radius, font across all ecosystem sites) */
 .btn {
   display: inline-flex;
   align-items: center;

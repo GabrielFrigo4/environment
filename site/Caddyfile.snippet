@@ -9,17 +9,29 @@ env.gabrielfrigo.dev.br {
         header Accept *text/html*
     }
     @wants_ps1 {
-        path / /install.ps1
+        path /
         header_regexp User-Agent (?i)(PowerShell|WindowsPowerShell)
     }
 
     handle /install.sh {
         root * /srv/www/env.gabrielfrigo.dev.br
-        header Content-Type "text/x-shellscript; charset=utf-8"
+        header Content-Type "text/plain; charset=utf-8"
         file_server
     }
     handle /install.ps1 {
         root * /srv/www/env.gabrielfrigo.dev.br
+        header Content-Type "text/plain; charset=utf-8"
+        file_server
+    }
+    handle /win {
+        root * /srv/www/env.gabrielfrigo.dev.br
+        rewrite * /install.ps1
+        header Content-Type "text/plain; charset=utf-8"
+        file_server
+    }
+    handle /ps1 {
+        root * /srv/www/env.gabrielfrigo.dev.br
+        rewrite * /install.ps1
         header Content-Type "text/plain; charset=utf-8"
         file_server
     }
@@ -37,7 +49,7 @@ env.gabrielfrigo.dev.br {
     handle / {
         root * /srv/www/env.gabrielfrigo.dev.br
         rewrite * /install.sh
-        header Content-Type "text/x-shellscript; charset=utf-8"
+        header Content-Type "text/plain; charset=utf-8"
         file_server
     }
     handle {

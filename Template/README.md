@@ -88,12 +88,13 @@ O projeto adota a interface de comando padronizada do ecossistema:
 │   ├── tasks/
 │   ├── _compat.py
 │   └── _ui.py
-├── docs/
-├── src/
+├── site/
 ├── tests/
 ├── .prettierignore
 ├── AGENTS.md
 ├── CONTRIBUTING.md
+├── init.sh
+├── LICENSE
 ├── Makefile
 ├── PRINCIPLES.md
 ├── README.md
@@ -104,9 +105,9 @@ O projeto adota a interface de comando padronizada do ecossistema:
 - **`.agents/rules/`:** governança local e regras canônicas para agentes de IA (`clean-code`, `principles`).
 - **`.githooks/` e `.github/`:** shims POSIX `sh` finos (`pre-commit` com slot nomeado `post-checks`, `commit-msg`) e workflows do GitHub Actions.
 - **`.scripts/`:** auditoria estática (`audit/`), motor compartilhado de hooks, CI e tarefas (`lib/`, `hooks/`, `tasks/`), utilitários (`actions.py`, `ui.sh`) `_compat.py` (compatibilidade `Python 3.11+` estilo `IFUNC`) e `_ui.py` (motor de UI semântica em 3 níveis e lookup canônico `os_icon`, ambos propagados em modo _opt-in_ por `make sync-template` apenas onde já existirem com `# template:sync`).
-- **`tests/`:** suíte `unittest` local do `Template` (`test_hooks.py`, `test_tasks.py`, `test_ui.py`, executada via `make test` e mantida fora da propagação).
-- **`docs/` e `src/`:** documentação técnica detalhada e código-fonte principal.
-- **`.prettierignore`, `AGENTS.md`, `CONTRIBUTING.md` e `PRINCIPLES.md`:** exclusões base sincronizadas do Prettier, briefing de IA, guia de contribuição e os 22 princípios soberanos.
+- **`site/`:** template base do design system do ecossistema (`eco-theme.css`, `eco-nav.js`, `index.html.tmpl`, `og.svg.tmpl`) e gerador `new_site.py`.
+- **`tests/`:** suíte `unittest` local do `Template` (`test_flua_and_schema.py`, `test_hooks.py`, `test_tasks.py`, `test_ui.py`, executada via `make test` e mantida fora da propagação).
+- **`.prettierignore`, `AGENTS.md`, `CONTRIBUTING.md`, `init.sh`, `LICENSE` e `PRINCIPLES.md`:** exclusões base sincronizadas do Prettier, briefing de IA, guia de contribuição, inicializador POSIX portável, licença MIT e os 22 princípios soberanos.
 - **`Makefile`, `README.md`, `TODO.md` e `VERSION`:** orquestrador POSIX silencioso híbrido (`# template:sync`), portal inicial, roadmap e versão semântica.
 
 ---
