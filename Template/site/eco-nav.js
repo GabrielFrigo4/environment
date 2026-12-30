@@ -6,7 +6,7 @@
   "use strict";
 
   var SITES = [
-    { id: "portal", label: "Portal", domain: "https://gabrielfrigo.dev.br/", port: 8080 },
+    { id: "portal", label: "hub", domain: "https://hub.gabrielfrigo.dev.br/", port: 8080 },
     { id: "env", label: "env", domain: "https://env.gabrielfrigo.dev.br/", port: 8081 },
     { id: "fnd", label: "fnd", domain: "https://fnd.gabrielfrigo.dev.br/", port: 8082 },
     { id: "lab", label: "lab", domain: "https://lab.gabrielfrigo.dev.br/", port: 8083 },

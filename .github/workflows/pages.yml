@@ -38,7 +38,6 @@ jobs:
                   set -eu
                   rm -rf _site
                   mkdir -p _site
-                  printf 'env.gabrielfrigo.dev.br\n' > _site/CNAME
                   : > _site/.nojekyll
                   for asset in index.html eco-nav.js eco-theme.css og.png og.svg; do
                       cp "site/${asset}" "_site/${asset}"
