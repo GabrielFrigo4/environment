@@ -38,8 +38,7 @@ jobs:
                   set -eu
                   rm -rf _site
                   mkdir -p _site
-                  : > _site/.nojekyll
-                  for asset in index.html eco-nav.js eco-theme.css og.png og.svg; do
+                  for asset in index.html eco-nav.js eco-theme.css og.png og.svg CNAME .nojekyll; do
                       cp "site/${asset}" "_site/${asset}"
                   done
                   cp install.sh _site/install.sh

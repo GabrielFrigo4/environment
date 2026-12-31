@@ -86,7 +86,7 @@
       </div>
 
       <div class="callout" style="margin-top: 24px;">
-        <strong>ONE-LINER OFICIAL // env.gabrielfrigo.dev.br</strong> &bull; Rotas explícitas compatíveis com GitHub Pages e VPS/Caddy (RFC 9110 na raiz <code>/</code>).
+        <strong>ONE-LINER OFICIAL // env.gabrielfrigo.dev.br</strong> &bull; Publicação Static-First no GitHub Pages com endpoints explícitos (<code>/install.sh</code> e <code>/install.ps1</code>).
       </div>
 
       <div class="code-box">
@@ -107,10 +107,10 @@
 
       <div class="code-box">
         <div class="code-head">
-          <span>Windows (PowerShell) &bull; aliases /win, /ps1 e /install.ps1</span>
+          <span>Windows (PowerShell) &bull; /install.ps1 (aliases /win e /ps1)</span>
           <button class="btn btn-sm" type="button" data-copy="cmd-win">Copiar</button>
         </div>
-        <pre><code id="cmd-win">irm https://env.gabrielfrigo.dev.br/win | iex</code></pre>
+        <pre><code id="cmd-win">irm https://env.gabrielfrigo.dev.br/install.ps1 | iex</code></pre>
       </div>
 
       <div class="code-box">
@@ -386,7 +386,7 @@
             <tr>
               <td><a href="/"><code>/</code></a></td>
               <td><code>text/html; charset=utf-8</code> ou <code>text/plain; charset=utf-8</code></td>
-              <td>No GitHub Pages serve sempre <code>index.html</code>; no VPS/Caddy aplica negociação RFC 9110: HTML no navegador, <code>install.ps1</code> no PowerShell e <code>install.sh</code> em <code>curl</code>, <code>wget</code> ou <code>fetch</code>.</td>
+              <td>No GitHub Pages (hospedagem primária) serve sempre <code>index.html</code>. O <code>Caddyfile.snippet</code> fica versionado apenas como referência opcional de self-hosting com RFC 9110.</td>
             </tr>
             <tr>
               <td><a href="/install.sh"><code>/install.sh</code></a></td>

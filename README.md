@@ -105,12 +105,12 @@ Todo componente deste ecossistema (`Shell`, `Setup`, `Profile`, `Vault`, `Templa
 ### ⚡ One-Liner Oficial (`env.gabrielfrigo.dev.br`)
 
 ```sh
-curl -fsSL https://env.gabrielfrigo.dev.br | sh   # Linux / macOS / BSD / illumos
-fetch -o - https://env.gabrielfrigo.dev.br | sh   # FreeBSD base (sem curl)
+curl -fsSL https://env.gabrielfrigo.dev.br/install.sh | sh   # Linux / macOS / BSD / illumos
+fetch -o - https://env.gabrielfrigo.dev.br/install.sh | sh   # FreeBSD base (sem curl)
 ```
 
 ```powershell
-irm https://env.gabrielfrigo.dev.br/win | iex    # Windows (PowerShell)
+irm https://env.gabrielfrigo.dev.br/install.ps1 | iex    # Windows (PowerShell)
 ```
 
 ### 🗺️ Matriz Global de Caminhos e Resolução do Ecossistema
